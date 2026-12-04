@@ -171,7 +171,7 @@ function newSingles(kind, homeP, awayP, breaker){ // kind '8ball' | '9ball'
   };
   if (kind === '8ball') {
     m.race = raceFor8(m.home.sl, m.away.sl);
-    m.games = []; m.cur = { breaker, shooter: breaker, innings: 1, ds: { home: 0, away: 0 } };
+    m.games = []; m.cur = { breaker, shooter: breaker, innings: 0, passes: 0, ds: { home: 0, away: 0 } };
   } else {
     m.target = { home: targetFor9(m.home.sl), away: targetFor9(m.away.sl) };
     m.racks = []; m.cur = newRack(breaker);
@@ -187,10 +187,7 @@ function totals8(m){
   return t;
 }
 // 8-ball singles turn tracking: an inning is counted each time the turn passes from the non-breaker back to the breaker
-function turnOver8(m){
-  const r = m.cur; if (!r.shooter) r.shooter = r.breaker; const nb = other(r.breaker);
-  if (r.shooter === nb) { r.innings++; r.shooter = r.breaker; } else { r.shooter = nb; }
-}
+function turnOver8(m){ turnOver9(m); }
 function endTurn8(m){ pushUndo(m); turnOver8(m); }
 function safety8(m){ pushUndo(m); if (!m.cur.shooter) m.cur.shooter = m.cur.breaker; m.cur.ds[m.cur.shooter]++; turnOver8(m); }
 function addInning8(m){ pushUndo(m); m.cur.innings++; }
@@ -203,6 +200,7 @@ function useTimeout(m, side){
 // | 'break_scratch8' (8 on break + scratch, other side wins) | 'forfeit' | 'other'
 function endGame8(m, winner, reason, flags){
   pushUndo(m);
+  if ((m.cur.shooter || m.cur.breaker) === other(m.breaker)) m.cur.innings++;
   flags = flags || {};
   m.games.push({
     winner, reason: reason || 'pocketed8', breaker: m.cur.breaker,
@@ -212,14 +210,14 @@ function endGame8(m, winner, reason, flags){
   });
   const c = gamesWon8(m);
   if (c.home >= m.race.home || c.away >= m.race.away) { finishMatch(m); }
-  else { m.cur = { breaker: winner, shooter: winner, innings: 1, ds: { home: 0, away: 0 } }; } // winner of the game breaks next
+  else { m.cur = { breaker: winner, shooter: winner, innings: 0, passes: 0, ds: { home: 0, away: 0 } }; } // winner of the game breaks next
   return m;
 }
 
 /* ---------- 9-ball ---------- */
 function newRack(breaker){
   const balls = {}; for (let i = 1; i <= 9; i++) balls[i] = null; // null | 'home' | 'away' | 'dead'
-  return { breaker, shooter: breaker, innings: 1, ds: { home: 0, away: 0 }, balls, flags: { breakAndRun: false, nineOnSnap: false } };
+  return { breaker, shooter: breaker, innings: 0, passes: 0, ds: { home: 0, away: 0 }, balls, flags: { breakAndRun: false, nineOnSnap: false } };
 }
 function rackPoints(r){
   const p = { home: 0, away: 0, dead: 0 };
@@ -237,9 +235,12 @@ function totals9(m){
   m.racks.forEach(r => { t.innings += r.innings; t.ds.home += r.ds.home; t.ds.away += r.ds.away; });
   return t;
 }
+// Innings: the player who did NOT break the first game of the match ends every inning, in every game of that match.
+// An inning is added when that player's turn ends (or the game ends during that player's turn). Starts at 0 completed innings.
 function turnOver9(m){
-  const r = m.cur, nb = other(r.breaker);
-  if (r.shooter === nb) { r.innings++; r.shooter = r.breaker; } else { r.shooter = nb; }
+  const r = m.cur; if (!r.shooter) r.shooter = r.breaker;
+  if (r.shooter === other(m.breaker)) r.innings++;
+  r.passes = (r.passes || 0) + 1; r.shooter = other(r.shooter);
 }
 // ball made by 'side' (default current shooter). Ball may be pocketed in any order, by combo, etc.
 function pocket(m, ball, side){
@@ -263,11 +264,11 @@ function nineBall(m, side, legal){
   for (let i = 1; i <= 8; i++) if (!r.balls[i]) r.balls[i] = 'dead'; // everything left is dead; rack totals 10
   const wasBreaker = side === r.breaker;
   const anyOtherMade = Object.values(r.balls).some(v => v === other(side));
-  const brokeAndRan = wasBreaker && r.innings === 1 && r.shooter === side && !anyOtherMade;
+  const brokeAndRan = wasBreaker && (r.passes || 0) === 0 && r.shooter === side && !anyOtherMade;
   return finishRack(m, side, { breakAndRun: brokeAndRan });
 }
 function finishRack(m, winner, extra){
-  const r = m.cur; r.winner = winner; Object.assign(r.flags, extra || {});
+  const r = m.cur; if ((r.shooter || r.breaker) === other(m.breaker)) r.innings++; r.winner = winner; Object.assign(r.flags, extra || {});
   m.racks.push(clone(r));
   const p = points9(m);
   if (p.home >= m.target.home || p.away >= m.target.away) { finishMatch(m); }
@@ -685,8 +686,8 @@ function viewMatch(n){
 function controls8(n, m, isS){
   const c = m.cur; if (!c.shooter) c.shooter = c.breaker;
   const sh = c.shooter;
-  let html = `<div class="card"><h3>Game ${m.games.length + 1} · ${esc(sideLbl(m, c.breaker))} broke${isS ? '' : ' · inning ' + c.innings}</h3>`;
-  if (!isS) html += `<div class="muted" style="margin-bottom:8px">Now shooting: <strong style="color:var(--${sh})">${esc(sideLbl(m, sh))}</strong>. Tap when their turn ends. An inning is counted each time the turn passes from ${esc(sideLbl(m, other(c.breaker)))} back to ${esc(sideLbl(m, c.breaker))}.</div>
+  let html = `<div class="card"><h3>Game ${m.games.length + 1} · ${esc(sideLbl(m, c.breaker))} broke${isS ? '' : ' · inning ' + (c.innings + 1)}</h3>`;
+  if (!isS) html += `<div class="muted" style="margin-bottom:8px">Now shooting: <strong style="color:var(--${sh})">${esc(sideLbl(m, sh))}</strong>. Tap when their turn ends. One inning is added each time ${esc(sideLbl(m, other(m.breaker)))}'s turn ends (${esc(sideLbl(m, m.breaker))} broke the first game of this match, so ${esc(sideLbl(m, other(m.breaker)))} ends every inning).</div>
     <div class="row"><button class="grow pri ${sh === 'home' ? 'home-btn' : 'away-btn'}" onclick="act('end8')">${esc(sideLbl(m, sh))}: turn is over</button></div>
     <div class="row" style="margin-top:8px"><button class="grow" onclick="act('safe8')">Defensive shot by ${esc(sideLbl(m, sh))} (counts it and ends the turn)</button></div>
     <div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${esc(sideLbl(m, 'home'))}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${esc(sideLbl(m, 'away'))}</button></div>`;
@@ -713,7 +714,7 @@ function controls9(n, m, isS){
   const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'home' || v === 'away' ? sideLbl(m, v).split(' ')[0] : v === 'dead' ? 'dead' : '';
     return `<div class="ball ${cls} ${b === 9 ? 'nine' : ''}" onclick="ballTap(${b})">${b}<small>${esc(own)}${b === 9 ? ' · 2 pts' : ''}</small></div>`; };
   const need = isS && r.needsPick;
-  let html = `<div class="card"><h3>Rack ${m.racks.length + 1} · ${esc(sideLbl(m, r.breaker))} broke${isS ? '' : ' · inning ' + r.innings}</h3>
+  let html = `<div class="card"><h3>Rack ${m.racks.length + 1} · ${esc(sideLbl(m, r.breaker))} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
     <div class="muted" style="margin-bottom:6px">${need ? 'Pick who shoots first for ' + esc(sideLbl(m, need)) + ' below.' : 'Shooting: <strong>' + esc(isS ? shooterNm(m, sh) : sideLbl(m, sh)) + '</strong> · tap a ball when it is pocketed'}</div>
     <div class="balls">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
@@ -733,7 +734,7 @@ function ballTap(b){
 }
 function nineModal(){
   const m = curMatch(), r = m.cur, isS = m.type === 'scotch';
-  const fresh = !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && (isS ? r.shots === 0 : r.innings === 1);
+  const fresh = !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && (isS ? r.shots === 0 : (r.passes || 0) === 0);
   modal(`<h2>The 9 ball</h2><button class="pri" onclick="nineDo('legal')">Pocketed legally (rack over)</button>
     ${fresh ? '<button onclick="nineDo(\'snap\')">9 on the snap (break)</button>' : ''}
     <button onclick="nineDo('scratch')">Pocketed with a scratch or foul (9 is spotted, turn passes)</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
@@ -840,7 +841,7 @@ function viewFix(n){
 function fixAdj(which, idx, field, side, d){
   const n = night(), m = n.matches[V.mi].m; pushUndo(m);
   const t = which === 'cur' ? m.cur : which === 'm' ? m : (m.games || m.racks)[idx];
-  if (field === 'innings') t.innings = Math.max(1, t.innings + d);
+  if (field === 'innings') t.innings = Math.max(0, t.innings + d);
   else if (field === 'ds') t.ds[side] = Math.max(0, t.ds[side] + d);
   else if (field === 'to') m.to[side] = Math.max(0, Math.min(m.toLimit[side], m.to[side] + d));
   save(); render();
