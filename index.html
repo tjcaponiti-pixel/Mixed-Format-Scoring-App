@@ -173,6 +173,13 @@ table.rackscore b{font-size:1.2em}
 .rackbtns button.slim{white-space:nowrap;font-size:.88em}
 .rack{--d:clamp(44px, min(19vw, calc((100svh - 445px) / 4.46)), 86px)}
 table.rackscore td:first-child{white-space:nowrap} table.rackscore td[colspan]{white-space:nowrap;font-size:.75em}
+/* thinner team ring on made balls (Tom 2026-12-10) */
+.rball.home{border:3px solid var(--home);box-shadow:0 0 0 1px #0009,0 0 6px var(--home)}
+.rball.away{border:3px solid var(--away);box-shadow:0 0 0 1px #0009,0 0 6px var(--away)}
+.rackchk{font-size:.75em;color:#9d9;text-align:center;margin:-2px 0 2px}
+.rackscore + .warn{margin:2px 0}
+.rack{--d:clamp(44px, min(19vw, calc((100svh - 465px) / 4.46)), 86px)}
+table.rackscore{box-sizing:border-box} table.rackscore tr:first-child td{font-size:.9em;white-space:nowrap}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -357,6 +364,15 @@ function pocket(m, ball, side){
   if (r.balls[ball]) return { ok: false, why: 'Ball ' + ball + ' is already marked' };
   if (ball === 9) return { ok: false, why: 'Use nineBall() for the 9' };
   pushUndo(m); r.balls[ball] = side; return { ok: true };
+}
+// Tom 2026-12-10: when a ball gives a player the points they need, the match is over right then:
+// every ball still on the table is marked dead (so the rack still totals 10) and the rack and match end.
+function clinch9(m, side){
+  if (m.status === 'done' || !m.cur) return false;
+  const p = points9(m); if (p.home < m.target.home && p.away < m.target.away) return false;
+  const r = m.cur; for (let i = 1; i <= 9; i++) if (!r.balls[i]) r.balls[i] = 'dead';
+  if (m.type === 'scotch') finishRackScotch(m, side || r.shooter); else finishRack(m, side || r.shooter);
+  return true;
 }
 function dead(m, ball){
   const r = m.cur;
@@ -937,7 +953,7 @@ function finishGame8(w, reason, flags){
 function controls9(n, m, isS){
   const r = m.cur; const sh = r.shooter;
   const cap = !isS ? '' : '';
-  const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'home' || v === 'away' ? sideLbl(m, v).split(' ')[0] : v === 'dead' ? 'dead' : '';
+  const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'dead' ? 'dead' : ''; /* made balls show only the team-color ring (Tom: names got cut off) */
     const [x, y] = RACK_POS[b];
     return `<div class="rball bc${b} ${cls}" style="left:calc(50% + ${x} * var(--d) - var(--d) / 2);top:calc(${y} * var(--d) * .866)" onclick="ballTap(${b})"><b>${b}</b><small>${esc(own)}</small></div>`; };
   const need = isS && r.needsPick;
@@ -945,9 +961,14 @@ function controls9(n, m, isS){
     ${need ? `<div class="muted" style="margin-bottom:4px">Pick who shoots first for ${tl(m, need)} below.</div>`
       : `<div style="margin-bottom:4px">Shooting: ${shooterHtml(m, sh, isS)}</div>`}
     ${(() => { const p = rackPoints(r), tot = points9(m), left = 10 - p.home - p.away - p.dead;
-      return `<table class="rackscore"><tr><td></td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td><td class="n muted">Dead</td><td class="n muted">On table</td></tr>
+      const done = m.racks.map((x, i) => ({ n: i + 1, t: rackPoints(x) })), deadTot = done.reduce((a, x) => a + x.t.dead, 0) + p.dead;
+      const bad = done.filter(x => x.t.home + x.t.away + x.t.dead !== 10);
+      const chk = !done.length ? '' : bad.length
+        ? `<div class="warn">Check: ${bad.map(x => `rack ${x.n} adds up to ${x.t.home + x.t.away + x.t.dead}, not 10`).join('; ')}. Use Fix innings &amp; more or Undo.</div>`
+        : `<div class="rackchk">✓ ${done.length === 1 ? 'Rack 1 adds' : 'All ' + done.length + ' finished racks add'} up to 10 (${done.length * 10} points incl. dead)</div>`;
+      return `<table class="rackscore"><tr><td class="muted" style="font-size:.72em;line-height:1.1">The 9 is worth 2 points</td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td><td class="n muted">Dead</td><td class="n muted">On table</td></tr>
         <tr><td class="muted">This rack</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${left}</td></tr>
-        <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b></td><td class="n"><b>${tot.away}</b></td><td colspan="2" class="n muted" style="font-size:.8em">The 9 is worth 2 points</td></tr></table>`; })()}
+        <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b></td><td class="n"><b>${tot.away}</b></td><td class="n">${deadTot}</td><td></td></tr></table>${chk}`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="rackbtns">
     <div class="row">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri" onclick="act('end9')">Turn over</button><button class="grow" onclick="act('safe9')">Defensive shot</button>`}</div>
@@ -964,7 +985,7 @@ function ballTap(b){
   if (r.balls[b]) return fixBall(b);
   if (window.deadArmed) { window.deadArmed = false; if (b === 9) return toast('The 9 cannot be a dead ball'); dead(m, b); return afterAction(); }
   if (b === 9) return nineModal();
-  const res = isS ? pocketScotch(m, b) : pocket(m, b); if (!res.ok) return toast(res.why); afterAction();
+  const sd = m.cur.shooter; const res = isS ? pocketScotch(m, b) : pocket(m, b); if (!res.ok) return toast(res.why); if (clinch9(m, sd)) toast('Match point reached: balls left on the table marked dead'); afterAction();
 }
 function nineModal(){
   const m = curMatch(), r = m.cur, isS = m.type === 'scotch';
@@ -986,7 +1007,7 @@ function fixBall(b){
     <button onclick="setBall(${b},'home')">Credit to ${tl(m, 'home')}</button><button onclick="setBall(${b},'away')">Credit to ${tl(m, 'away')}</button>
     <button onclick="setBall(${b},'dead')">Mark dead</button><button onclick="setBall(${b},null)">Clear (back on the table)</button><button class="ghost" onclick="closeModal()">Close</button>`);
 }
-function setBall(b, v){ const m = curMatch(); pushUndo(m); m.cur.balls[b] = v; closeModal(); afterAction(); }
+function setBall(b, v){ const m = curMatch(); pushUndo(m); m.cur.balls[b] = v; closeModal(); if ((v === 'home' || v === 'away') && clinch9(m, v)) toast('Match point reached: balls left on the table marked dead'); afterAction(); }
 
 /* ---------- Scotch turn panel ---------- */
 function scotchTurnHtml(n, m){
