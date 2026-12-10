@@ -203,6 +203,17 @@ header.rail::after{bottom:-3px;background-image:url("data:image/svg+xml,%3Csvg x
 header.rail::after,.dock::before{background-size:10px 8px,10px 8px,10px 8px,34px 17px,34px 17px}
 header.rail::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 17'%3E%3Cpath d='M0 17A17 17 0 0 1 34 17Z' fill='%23241509'/%3E%3Cpath d='M4 17A13 13 0 0 1 30 17Z' fill='%23050505'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 17'%3E%3Cpath d='M0 17A17 17 0 0 1 34 17Z' fill='%23241509'/%3E%3Cpath d='M4 17A13 13 0 0 1 30 17Z' fill='%23050505'/%3E%3C/svg%3E");background-position:calc(25% - 5px) 50%,calc(50% - 5px) 50%,calc(75% - 5px) 50%,-17px 100%,calc(100% + 17px) 100%}
 .dock::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 17'%3E%3Cpath d='M0 0A17 17 0 0 0 34 0Z' fill='%23241509'/%3E%3Cpath d='M4 0A13 13 0 0 0 30 0Z' fill='%23050505'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 17'%3E%3Cpath d='M0 0A17 17 0 0 0 34 0Z' fill='%23241509'/%3E%3Cpath d='M4 0A13 13 0 0 0 30 0Z' fill='%23050505'/%3E%3C/svg%3E");background-position:calc(25% - 5px) 50%,calc(50% - 5px) 50%,calc(75% - 5px) 50%,-17px 0%,calc(100% + 17px) 0%}
+/* Tom 2026-12-10: "Defensive shot by NAME" on one line; team-colored turn button */
+.rackbtns button.mid{white-space:nowrap;overflow:hidden;font-size:.86em;padding:4px 4px}
+.rackbtns button.mid .t-home,.rackbtns button.mid .t-away{padding:0 .2em}
+.rackbtns button.slim{overflow:hidden}
+.rackbtns button.big1{white-space:nowrap;overflow:hidden}
+.rackbtns button.mid{font-size:.8em;padding:4px 3px} .rackbtns button.mid:first-child{flex:1.45 1 0}
+.rackbtns button.slim{font-size:.74em;padding:3px 3px} .rackbtns .toleft{font-size:.9em;margin-left:2px}
+/* allow 2 lines on narrow phones instead of cutting names off */
+.rackbtns button.mid,.rackbtns button.slim{white-space:normal;line-height:1.15;font-size:.84em;padding:3px 4px}
+.rackbtns button.mid:first-child{flex:1 1 0}
+.rack{--d:clamp(44px, min(19vw, calc((100svh - 506px) / 4.46)), 86px)}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -916,7 +927,7 @@ function viewMatch(n){
   const tot = is8 ? (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals8(m)) : (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals9(m));
   const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div><div class="muted">SL ${m[side].sl} · <span class="t-${side}">${esc(shortName(tName(n, side), 14))}</span></div>
      <div class="big">${pts[side]}<span class="muted" style="font-size:.4em"> / ${goal[side]}${is8 ? ' games' : ' pts'}</span></div>
-     ${isS ? '' : `<div class="muted">Timeouts left ${toLeft(m, side)} of ${m.toLimit[side]} this ${is8 ? 'game' : 'rack'} · Def. shots ${tot.ds[side]}</div>`}</div>`;
+     ${isS ? '' : `<div class="muted">Timeouts left ${toLeft(m, side)}/${m.toLimit[side]} this ${is8 ? 'game' : 'rack'} · Def. shots ${tot.ds[side]}</div>`}</div>`;
   let html = `<div class="card"><div class="row"><strong class="grow">${ballIcon(is8)} ${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
     <div class="score2">${cell('home')}${cell('away')}</div>
     ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total innings ${tot.innings}</div>` : ''}</div>`;
@@ -942,12 +953,12 @@ function controls8(n, m, isS){ /* Tom 2026-12-10: same layout as the 9-ball scre
       <tr><td class="muted">Games won</td><td class="n"><b>${won.home}</b><span class="muted" style="font-size:.85em"> / ${m.race.home}</span></td><td class="n"><b>${won.away}</b><span class="muted" style="font-size:.85em"> / ${m.race.away}</span></td></tr>
       ${isS ? '' : `<tr><td class="muted">Def. shots (match)</td><td class="n">${tot.ds.home}</td><td class="n">${tot.ds.away}</td></tr>`}</table>
     <div class="rackbtns">`;
-  if (!isS) html += `<div class="row"><button class="grow pri big1" onclick="act('end8')">Turn over</button></div>
-    <div class="row"><button class="grow mid" onclick="act('safe8')">Defensive shot</button><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>
-    <div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')} left</span></button></div>`;
+  if (!isS) html += `<div class="row"><button class="grow big1 fill-${sh}" onclick="act('end8')">${tl(m, sh)}: turn is over</button></div>
+    <div class="row"><button class="grow mid" onclick="act('safe8')">Defensive shot by ${tl(m, sh)}</button><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>
+    <div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')}/${m.toLimit.home} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')}/${m.toLimit.away} left</span></button></div>`;
   else html += `<div class="row"><button class="grow pri big1" onclick="gameOverShooter()">Game over</button></div>`;
   html += `</div>
-    <p class="muted">A defensive shot counts and ends the turn. Game over asks how it ended for ${tl(m, sh)}, who shot last. Voice: say "game over".</p></div>`;
+    <p class="muted">Game over asks how it ended for ${tl(m, sh)}, who shot last. Voice: say "game over".</p></div>`;
   return html;
 }
 function gameOver8(w){
@@ -1004,9 +1015,9 @@ function controls9(n, m, isS){
         <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b><span class="muted" style="font-size:.85em"> / ${m.target.home}</span></td><td class="n"><b>${tot.away}</b><span class="muted" style="font-size:.85em"> / ${m.target.away}</span></td><td class="n">${deadTot}</td><td></td></tr></table>${chk}`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="rackbtns">
-    <div class="row">${isS ? `<button class="grow pri big1" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri big1" onclick="act('end9')">Turn over</button>`}</div>
-    <div class="row">${isS ? '' : `<button class="grow mid" onclick="act('safe9')">Defensive shot</button>`}<button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
-    ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')} left</span></button></div>`}
+    <div class="row">${isS ? `<button class="grow pri big1" onclick="act('shotover')">Shot over</button>` : `<button class="grow big1 fill-${sh}" onclick="act('end9')">${tl(m, sh)}: turn is over</button>`}</div>
+    <div class="row">${isS ? '' : `<button class="grow mid" onclick="act('safe9')">Defensive shot by ${tl(m, sh)}</button>`}<button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
+    ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')}/${m.toLimit.home} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')}/${m.toLimit.away} left</span></button></div>`}
     </div>
     <p class="muted">Rack total is always 10 points: balls 1 to 8 are 1 each, the 9 is 2. Dead balls count toward the rack but go to nobody.</p></div>`;
   return html;
