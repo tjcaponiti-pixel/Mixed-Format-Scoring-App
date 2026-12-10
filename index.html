@@ -759,14 +759,14 @@ function playerRows(list, prefix){
 }
 function viewTeams(){
   return `<div class="row"><button class="ghost" onclick="go('home')">← Back</button></div>
-    <div class="row"><button class="pri grow" onclick="go('import')">Paste from APA (update rosters &amp; skill levels)</button></div>
+    <div class="row"><button class="pri grow" onclick="go('import')">Paste from APA</button></div>
     <div class="card"><h2>${teamSpan(DB.us, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')')}</h2>
       ${ballPickHtml(DB.us, 'DB.us.ball')}
       <label>Team name</label><input value="${esc(DB.us.name)}" onchange="DB.us.name=this.value;save()">
       <label>Team number (2 digits)</label><input value="${esc(DB.us.num)}" onchange="DB.us.num=this.value;save()">
       ${playerRows(DB.us.players, 'DB.us.players')}
       <button class="sm" onclick="DB.us.players.push({num:'',name:'New player',sl8:3,sl9:3});save();render()">+ Add player</button>
-      <p class="muted">Skill levels are 1 to 9. Edits here apply to future match nights. Edits made during a night only change that night.</p></div>
+      <p class="muted">Changes here apply to future nights.</p></div>
     ${DB.teams.map((t, ti) => `<div class="card"><h2>${teamSpan(t, esc(t.num) + ' ' + esc(t.name))}${t.full ? ' · ' + esc(t.full) : ''}</h2>
       ${ballPickHtml(t, 'DB.teams[' + ti + '].ball')}
       <div class="row"><div class="grow"><label>Team name</label><input value="${esc(t.name)}" onchange="DB.teams[${ti}].name=this.value;save()"></div>
@@ -861,7 +861,7 @@ function viewLineup(n){
   if (kind === 'S' && !fmt) { chooseScotchFormat(); return ''; }
   const opts = (list, id) => `<option value="">Choose…</option>` + list.map((p, k) => `<option value="${k}">${esc(p.name)} (SL ${slOf(p, fmt)})</option>`).join('');
   const us = n.us.players, op = n.opp.players;
-  if (!op.length) return `<div class="card"><p>Add the opposing team's players first.</p><button class="pri" onclick="go('teams')">Edit rosters</button><p class="muted">Rosters on a night are copied when the night starts. Add them under Rosters, then start a new night, or add players below.</p>${oppQuickAdd()}</div>`;
+  if (!op.length) return `<div class="card"><p>Add the opposing team's players first.</p><button class="pri" onclick="go('teams')">Edit rosters</button><p class="muted">Missing someone? Add them below.</p>${oppQuickAdd()}</div>`;
   const whoBreaks = `<label>Who breaks first (lag winner)?</label><select id="l_br"><option value="home">${esc(tName(n, 'home'))}</option><option value="away">${esc(tName(n, 'away'))}</option></select>`;
   const dbl = kind === 'S';
   const pickers = dbl ? ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(t === 'us' ? n.us : n.opp, esc(t === 'us' ? n.us.name : n.opp.name))}</h3><div class="row"><div class="grow"><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div><div class="grow"><select id="l_${t}2" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div></div>`).join('')
@@ -869,7 +869,7 @@ function viewLineup(n){
   return `<div class="card"><h2>${kindLabel(i)}${fmt ? ' · ' + (fmt === '8ball' ? '8-ball' : '9-ball') : ''}</h2>${pickers}<div id="capnote"></div>${whoBreaks}
     <button class="pri" style="width:100%;margin-top:14px" onclick="startMatch()">Start match</button>
     <button class="ghost" style="width:100%;margin-top:8px" onclick="go('night')">Cancel</button>
-    <h3>Roster fixes</h3><p class="muted">Wrong skill level? Change it here and it updates for tonight.</p>${playerRows(us, 'night().us.players')}${playerRows(op, 'night().opp.players')}${oppQuickAdd()}</div>`;
+    <h3>Roster fixes</h3><p class="muted">Changes here are for tonight only.</p>${playerRows(us, 'night().us.players')}${playerRows(op, 'night().opp.players')}${oppQuickAdd()}</div>`;
 }
 function oppQuickAdd(){ return `<button class="sm" onclick="night().opp.players.push({num:'',name:'New player',sl8:3,sl9:3});save();render()">+ Add opposing player</button>`; }
 function lineupPlayers(){
@@ -934,7 +934,7 @@ function viewMatch(n){
   if (done) {
     html += `<div class="card done"><h2>Final</h2><p><strong>${tlF(m, m.result.winner)}</strong> wins.</p>
       <p>${tn(n, 'home')}: <strong>${m.result.pts.home}</strong> pts · ${tn(n, 'away')}: <strong>${m.result.pts.away}</strong> pts</p>
-      <div class="row"><button class="grow" onclick="doUndo()">Undo last action (reopen)</button><button class="grow dng" onclick="deleteMatch()">Delete match</button></div></div>`;
+      <div class="row"><button class="grow" onclick="doUndo()">Undo (reopen)</button><button class="grow dng" onclick="deleteMatch()">Delete match</button></div></div>`;
   } else if (is8) html += controls8(n, m, isS); else html += controls9(n, m, isS);
   html += isS ? scotchTurnHtml(n, m) : '';
   html += history(n, m);
@@ -956,16 +956,15 @@ function controls8(n, m, isS){ /* Tom 2026-12-10: same layout as the 9-ball scre
   if (!isS) html += `<div class="row"><button class="grow big1 fill-${sh}" onclick="act('end8')">${tl(m, sh)}: turn is over</button></div>
     <div class="row"><button class="grow mid" onclick="act('safe8')">Defensive shot by ${tl(m, sh)}</button><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>
     <div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')}/${m.toLimit.home} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')}/${m.toLimit.away} left</span></button></div>`;
-  else html += `<div class="row"><button class="grow pri big1" onclick="gameOverShooter()">Game over</button></div>`;
-  html += `</div>
-    <p class="muted">Game over asks how it ended for ${tl(m, sh)}, who shot last. Voice: say "game over".</p></div>`;
+  else html += `<div class="row"><button class="grow pri big1" onclick="act('shotover')">Shot over</button></div><div class="row"><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>`;
+  html += `</div></div>`;
   return html;
 }
 function gameOver8(w){
   const m = curMatch(), n = night(), o = other(w), isS = m.type === 'scotch';
   const R = (code, label, extra) => `<button onclick="finishGame8('${w}','${code}',${extra ? "{breakAndRun:true}" : '{}'})">${label}</button>`;
   modal(`<h2>${tl(m, w)} wins the game. How?</h2>
-    ${R('pocketed8', 'Pocketed the 8 legally')}${R('opp_scratch8', tl(m, o) + ' scratched on the 8')}${R('early8', tl(m, o) + ' pocketed the 8 early')}
+    ${R('pocketed8', 'Made the 8 legally')}${R('opp_scratch8', tl(m, o) + ' scratched on the 8')}${R('early8', tl(m, o) + ' made the 8 early')}
     ${R('break8', '8 on the break (win)')}${isS ? '' : R('pocketed8', 'Break and run', true)}${R('forfeit', 'Forfeit or other')}<button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
 /* Game over, APA-app style: answered from the point of view of whoever shot last (the current shooter). */
@@ -977,9 +976,9 @@ function gameOverShooter(){
   const L = (code, label) => `<button class="${o === 'home' ? 'home-btn' : 'away-btn'}" onclick="finishGame8('${o}','${code}',{})">${label}</button>`;
   window.go8Open = true;
   modal(`<h2>Game over: how did it end for ${nm}?</h2>
-    <h3 class="neutral">${nm} wins</h3>${W('pocketed8', 'Made the 8 legally')}${onBreak ? W('break8', '8 on the break') + (isS ? '' : W('pocketed8', 'Break and run (made the 8)', true)) : ''}
-    <h3 class="neutral">${nm} loses</h3>${L('opp_scratch8', 'Scratched on the 8')}${L('early8', 'Made the 8 early')}${L('wrong8', '8 in the wrong pocket')}${onBreak ? L('break_scratch8', '8 on the break, but scratched') : ''}
-    <button onclick="closeModal();window.go8Open=false;gameOver8Pick()">Something else (forfeit, etc.)</button>
+    <h3 class="neutral">${nm} wins</h3>${W('pocketed8', 'Made the 8 legally')}${onBreak ? W('break8', '8 on the break') + (isS ? '' : W('pocketed8', 'Break and run', true)) : ''}
+    <h3 class="neutral">${nm} loses</h3>${L('opp_scratch8', 'Scratched on the 8')}${L('early8', 'Made the 8 early')}${L('wrong8', '8 in the wrong pocket')}${onBreak ? L('break_scratch8', '8 on the break + scratch') : ''}
+    <button onclick="closeModal();window.go8Open=false;gameOver8Pick()">Other (forfeit)</button>
     <button class="ghost" onclick="closeModal();window.go8Open=false">Cancel</button>`);
 }
 function gameOver8Pick(){
@@ -1018,8 +1017,7 @@ function controls9(n, m, isS){
     <div class="row">${isS ? `<button class="grow pri big1" onclick="act('shotover')">Shot over</button>` : `<button class="grow big1 fill-${sh}" onclick="act('end9')">${tl(m, sh)}: turn is over</button>`}</div>
     <div class="row">${isS ? '' : `<button class="grow mid" onclick="act('safe9')">Defensive shot by ${tl(m, sh)}</button>`}<button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')}/${m.toLimit.home} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')}/${m.toLimit.away} left</span></button></div>`}
-    </div>
-    <p class="muted">Rack total is always 10 points: balls 1 to 8 are 1 each, the 9 is 2. Dead balls count toward the rack but go to nobody.</p></div>`;
+    </div></div>`;
   return html;
 }
 const shooterNm = (m, side) => { const c = m.cur, s = c.slot && c.slot[side]; return s ? m[side].players[s === 'A' ? 0 : 1].name + ' (' + sideLbl(m, side) .split(' ')[0] + ' team)' : sideLbl(m, side); };
@@ -1034,9 +1032,9 @@ function ballTap(b){
 function nineModal(){
   const m = curMatch(), r = m.cur, isS = m.type === 'scotch';
   const fresh = !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && (isS ? r.shots === 0 : (r.passes || 0) === 0);
-  modal(`<h2>The 9 ball</h2><button class="pri" onclick="nineDo('legal')">Pocketed legally (rack over)</button>
-    ${fresh ? '<button onclick="nineDo(\'snap\')">9 on the snap (break)</button>' : ''}
-    <button onclick="nineDo('scratch')">Pocketed with a scratch or foul (9 is spotted, turn passes)</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
+  modal(`<h2>The 9 ball</h2><button class="pri" onclick="nineDo('legal')">Made legally</button>
+    ${fresh ? '<button onclick="nineDo(\'snap\')">9 on the snap</button>' : ''}
+    <button onclick="nineDo('scratch')">Made on a foul (9 is spotted)</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
 function nineDo(kind){
   const m = curMatch(), isS = m.type === 'scotch'; closeModal();
@@ -1049,7 +1047,7 @@ function fixBall(b){
   const m = curMatch(), r = m.cur;
   modal(`<h2>Ball ${b}</h2><p class="muted">Currently: ${r.balls[b]}</p>
     <button onclick="setBall(${b},'home')">Credit to ${tl(m, 'home')}</button><button onclick="setBall(${b},'away')">Credit to ${tl(m, 'away')}</button>
-    <button onclick="setBall(${b},'dead')">Mark dead</button><button onclick="setBall(${b},null)">Clear (back on the table)</button><button class="ghost" onclick="closeModal()">Close</button>`);
+    <button onclick="setBall(${b},'dead')">Mark dead</button><button onclick="setBall(${b},null)">Back on table</button><button class="ghost" onclick="closeModal()">Close</button>`);
 }
 function setBall(b, v){ const m = curMatch(); pushUndo(m); m.cur.balls[b] = v; closeModal(); if ((v === 'home' || v === 'away') && clinch9(m, v)) toast('Match point reached: balls left on the table marked dead'); afterAction(); }
 
@@ -1059,8 +1057,7 @@ function scotchTurnHtml(n, m){
   const c = m.cur; let html = `<div class="card"><h3>Scotch turn</h3>`;
   ['home', 'away'].forEach(t => { html += `<div class="muted">${tl(m, t)}: ${c.slot[t] ? 'shooter ' + esc(m[t].players[c.slot[t] === 'A' ? 0 : 1].name) : 'not picked yet'}${c.shooter === t ? ' ← at the table' : ''}</div>`; });
   if (c.needsPick) html += `<p><strong>${tl(m, c.needsPick)} gets the table. Who shoots first?</strong></p><div class="row">${m[c.needsPick].players.map((p, k) => `<button class="grow pri" onclick="act('pick','${c.needsPick}','${k === 0 ? 'A' : 'B'}')">${esc(p.name)}</button>`).join('')}</div>`;
-  if (m.format === '8ball') html += `<div class="row" style="margin-top:8px"><button class="grow pri" onclick="act('shotover')">Shot over</button></div>`;
-  return html + `<p class="muted">Scotch Doubles has no innings, defensive shots, or timeouts. Every shot ends the turn and partners alternate.</p></div>`;
+  return html + `<p class="muted">Partners alternate shots. No innings, defensive shots or timeouts.</p></div>`;
 }
 
 /* ---------- actions ---------- */
@@ -1088,14 +1085,14 @@ function history(n, m){
     if (!m.games.length) return '';
     const run = { home: 0, away: 0 };
     const rows = m.games.map((g, i) => { run[g.winner]++; return `<tr><td>${i + 1}</td><td>${tl(m, g.winner)}<br><span class="muted" style="font-size:.8em">${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</span></td><td class="n">${run.home}–${run.away}</td>${S ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`; }).join('');
-    return `<div class="card"><h3>Game by game</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">Each finished game and the games-won score after it (${esc(sideLbl(m, 'home'))}–${esc(sideLbl(m, 'away'))}), to check with the other team. DS = defensive shots.</p>
+    return `<div class="card"><h3>Game by game</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">To check with the other team. DS = defensive shots.</p>
       <table class="rbr"><tr><th>Game</th><th>Won by</th><th class="n">Score</th>${S ? '' : '<th class="n">Inn.</th><th class="n">DS</th>'}</tr>${rows}</table></div>`;
   }
   if (!m.racks.length) return '';
   const run = { home: 0, away: 0 };
   const rows = m.racks.map((r, i) => { const p = rackPoints(r); run.home += p.home; run.away += p.away; const ok = p.home + p.away + p.dead === 10;
     return `<tr><td>${i + 1}${r.flags.breakAndRun ? ' <span class="muted" style="font-size:.75em">B&amp;R</span>' : ''}${r.flags.nineOnSnap ? ' <span class="muted" style="font-size:.75em">9 snap</span>' : ''}</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${ok ? '✓ 10' : `<span style="color:#ff8a80">${p.home + p.away + p.dead}</span>`}</td><td class="n">${run.home}–${run.away}</td>${S ? '' : `<td class="n">${r.innings}</td>`}</tr>`; }).join('');
-  return `<div class="card"><h3>Rack by rack</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">Points per finished rack, dead balls, the rack total (always 10) and the match score after each rack, to check the math with the other team.</p>
+  return `<div class="card"><h3>Rack by rack</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">To check with the other team. Every rack totals 10.</p>
     <table class="rbr"><tr><th>Rack</th><th class="n">${tl(m, 'home')}</th><th class="n">${tl(m, 'away')}</th><th class="n">Dead</th><th class="n">Total</th><th class="n">Score</th>${S ? '' : '<th class="n">Inn.</th>'}</tr>${rows}</table></div>`;
 }
 /* ---------- summary / submit ---------- */
@@ -1123,13 +1120,13 @@ function viewSummary(n){
     <label>Which team put up the first player tonight?</label><select onchange="setFirstUp(this.value)"><option value="">Not set</option><option value="us" ${n.firstUp === 'us' ? 'selected' : ''}>${esc(n.us.num)} ${esc(n.us.name)}</option><option value="opp" ${n.firstUp === 'opp' ? 'selected' : ''}>${esc(n.opp.num)} ${esc(n.opp.name)}</option></select>
     <label>"5-Digit Team #" on the sheet</label><input value="${esc(n.us.sheetNum || DB.us.sheetNum || '')}" onchange="night().us.sheetNum=this.value.trim();save()">
     <div class="row"><div class="grow"><label>Match end time</label><input type="time" value="${esc(n.endTime || '')}" onchange="setEndTime(this.value)"></div><div class="grow"><label>Start time</label><input type="time" value="${esc(n.startTime || '')}" onchange="night().startTime=this.value;save()"></div></div>
-    <h3 style="margin-top:14px">Captain signatures</h3><p class="muted">Each captain signs with a finger. Hand the phone to the other captain for theirs.</p>
+    <h3 style="margin-top:14px">Captain signatures</h3><p class="muted">Each captain signs with a finger.</p>
     ${sigPadHtml(n, 'home')}${sigPadHtml(n, 'away')}
     ${s.done < 5 && !(s.done === 4 && !n.matches[4]) ? `<div class="warn">Only ${s.done} of 5 matches are final. The PDF shows what is scored so far.</div>` : ''}
-    ${canShareFiles() ? `<div class="row" style="margin-top:8px"><button class="pri grow" onclick="sheetShare()">Send scoresheet (share to Gmail)</button></div>
+    ${canShareFiles() ? `<div class="row" style="margin-top:8px"><button class="pri grow" onclick="sheetShare()">Email scoresheet</button></div>
     <div class="row" style="margin-top:8px"><button class="grow" onclick="sheetShareDrive()">Save PDF to Google Drive</button></div>` : ''}
     <div class="row" style="margin-top:8px"><button class="grow" onclick="sheetDownload()">Download PDF</button><button class="grow" onclick="sheetView()">View PDF</button></div>
-    <p class="muted">${canShareFiles() ? `Save to Google Drive: pick Drive in the menu that opens, then choose a folder. ` : ''}${canShareFiles() ? `Send: pick Gmail, then type ${SUBMIT_TO} in To (the share menu can't fill it in). Or: ` : ''}Download PDF, then tap Open draft email and attach the file from Downloads.</p>
+    <p class="muted">${canShareFiles() ? `Email: pick Gmail, then type ${SUBMIT_TO} in To. Drive: pick Drive, then a folder. ` : ''}Or download the PDF, tap Open draft email and attach it.</p>
     <div class="row"><a class="btn grow" style="text-align:center;text-decoration:none;color:var(--chalk)" href="${mail}">Open draft email</a></div>
     <div class="row" style="margin-top:8px"><button class="pri grow" onclick="finalizeNight()">${n.status === 'final' ? 'Reopen night' : 'Mark night final'}</button></div>
     <div class="row" style="margin-top:8px"><button class="dng grow" onclick="deleteNight()">Delete this night</button></div></div>`;
@@ -1149,17 +1146,17 @@ function heardHtml(){ const h = window.heardMsg; const on = h && Date.now() - h.
 /* ---------- quick manual fix (innings, defensive shots, timeouts) ---------- */
 function viewFix(n){
   const x = n.matches[V.mi], m = x && x.m; if (!m) return viewNight(n);
-  if (m.type === 'scotch') return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button></div><div class="card"><h2>${kindLabel(V.mi)}</h2><p>Scotch Doubles does not track innings, defensive shots or timeouts, so there is nothing to fix here. To change a result, open the match and use Undo.</p></div>`;
+  if (m.type === 'scotch') return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button></div><div class="card"><h2>${kindLabel(V.mi)}</h2><p>Nothing to fix: scotch has no innings, defensive shots or timeouts. Use Undo on the match screen.</p></div>`;
   const is8 = m.format === '8ball'; const list = is8 ? m.games : m.racks;
   const step = (which, idx, field, side, val, min) => `<span class="stp"><button class="sm" onclick="fixAdj('${which}',${idx},'${field}','${side}',-1)">−</button><b>${val}</b><button class="sm" onclick="fixAdj('${which}',${idx},'${field}','${side}',1)">+</button></span>`;
   const row = (g, which, idx, label) => `<tr><td>${label}</td><td class="n">${step(which, idx, 'innings', '', g.innings)}</td><td class="n">${step(which, idx, 'ds', 'home', g.ds.home)}</td><td class="n">${step(which, idx, 'ds', 'away', g.ds.away)}</td></tr>`;
   let rows = list.map((g, i) => row(g, 'list', i, (is8 ? 'Game ' : 'Rack ') + (i + 1))).join('');
   if (m.status !== 'done') rows += row(m.cur, 'cur', 0, (is8 ? 'Game ' : 'Rack ') + (list.length + 1) + ' (now)');
   return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button><button class="ghost" onclick="go('match',{mi:${V.mi}})">Open match</button></div>
-  <div class="card"><h2>Fix: ${kindLabel(V.mi)}</h2><p class="muted"><span class="t-home">${esc(pName(m.home.players[0]))}</span> (home) v <span class="t-away">${esc(pName(m.away.players[0]))}</span> (away). Use − and + to correct a number. Each change can be undone with the Undo button on the match screen.</p>
+  <div class="card"><h2>Fix: ${kindLabel(V.mi)}</h2><p class="muted"><span class="t-home">${esc(pName(m.home.players[0]))}</span> (home) v <span class="t-away">${esc(pName(m.away.players[0]))}</span> (away). Undo on the match screen reverses changes.</p>
   <table><tr><th></th><th class="n">Innings</th><th class="n">Def. shots<br>${tl(m, 'home')}</th><th class="n">Def. shots<br>${tl(m, 'away')}</th></tr>${rows}</table>
   <h3>Timeouts used</h3><div class="row"><div class="grow">${tl(m, 'home')} ${step('m', 0, 'to', 'home', m.to.home)} <span class="muted">in the match (${m.toLimit.home} per ${m.format === '8ball' ? 'game' : 'rack'})</span></div><div class="grow">${tl(m, 'away')} ${step('m', 0, 'to', 'away', m.to.away)} <span class="muted">in the match (${m.toLimit.away} per ${m.format === '8ball' ? 'game' : 'rack'})</span></div></div>
-  <p class="muted">Need to change who won a ${is8 ? 'game' : 'rack'} or the ball credits? Open the match and use Undo to step back to that point.</p></div>`;
+  <p class="muted">To change who won a ${is8 ? 'game' : 'rack'}, use Undo on the match screen.</p></div>`;
 }
 function fixAdj(which, idx, field, side, d){
   const n = night(), m = n.matches[V.mi].m; pushUndo(m);
@@ -1659,7 +1656,7 @@ function standingsHtml(){
       <p class="muted">${st.session ? esc(st.session) + ' · ' : ''}pasted ${esc(st.updated || '')}</p>`;
   } else {
     const all = [DB.us].concat(DB.teams).slice().sort((a, b) => String(a.full || a.num).localeCompare(String(b.full || b.num)));
-    body = `<p class="muted">No standings yet. Teams are listed by team number until you paste the standings.</p>
+    body = `<p class="muted">No standings yet. Listed by team number.</p>
       <table><tr><th>Team #</th><th>Team</th></tr>${all.map(t => `<tr><td>${esc(t.num || '')}</td><td>${teamSpan(t, esc(t.name))}</td></tr>`).join('')}</table>`;
   }
   return `<h2>Standings</h2><div class="card">${body}<button class="grow" style="width:100%;margin-top:10px" onclick="go('standings')">Update standings</button></div>`;
