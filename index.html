@@ -126,7 +126,6 @@ main > h2::after{content:'';flex:1;border-top:3px dotted #f4f1e6a0}
 .rball.away{border:6px solid var(--away);box-shadow:0 0 0 2px #0009,0 0 14px var(--away)} .rball.away small{background:var(--away);color:var(--away-ink)}
 .rball.dead{filter:grayscale(1);opacity:.45;text-decoration:line-through} .rball.dead small{background:#000a;color:#ddd}
 .rball:active{transform:scale(.95)}
-header.rail .t-home{color:var(--home-rail)} header.rail .t-away{color:var(--away-rail)}
 .bar .pts.home{color:var(--home-rail)} .bar .pts.away{color:var(--away-rail)}
 .rack{margin-bottom:calc(var(--d) * .7)}
 .t-home{box-shadow:inset 0 0 0 2px var(--home-ring,transparent)} .t-away{box-shadow:inset 0 0 0 2px var(--away-ring,transparent)}
@@ -573,9 +572,12 @@ function teamBall(t){
 }
 function teamLook(t, on){
   const bgc = on || CARD_BG, b = teamBall(t);
-  if (!b) return { txt: readable('#cccccc', bgc), bg: 'transparent', pad: '0', ring: 'transparent', fill: '#9aa7a0', ink: '#111111', ball: 0 };
+  if (!b) return { txt: readable('#cccccc', bgc), bg: 'transparent', pad: '0', ring: 'transparent', fill: '#9aa7a0', ink: '#111111', onrail: readable('#cccccc', RAIL_BG), ball: 0 };
   const hex = BALL_HEX[b > 8 ? b - 8 : b], stripe = b > 8;
-  return { txt: stripe ? readable(hex, '#ffffff') : readable(hex, bgc), bg: stripe ? '#ffffff' : 'transparent', pad: stripe ? '.3em' : '0', ring: stripe ? hex : 'transparent', fill: hex, ink: lum(hex) < 0.2 ? '#ffffff' : '#111111', ball: b };
+  /* Tom 2026-12-10: solids (01-08) = tag in the ball's color with white text (dark text on the light yellow and orange so it can be read);
+     stripes (09-15) = the opposite, white tag with the ball's color as text */
+  const ink = lum(hex) < 0.2 ? '#ffffff' : '#111111';
+  return { txt: stripe ? readable(hex, '#ffffff') : ink, bg: stripe ? '#ffffff' : hex, pad: '.3em', ring: stripe ? hex : (b === 8 ? '#ffffff66' : 'transparent'), fill: hex, ink, onrail: readable(hex, RAIL_BG), ball: b };
 }
 const nightTeam = (n, side) => teamOfSide(n, side) === 'us' ? n.us : n.opp;
 /* Inline team-colored text: solid-ball teams = colored text; stripe teams = white tag with colored text */
@@ -585,7 +587,7 @@ function applyTeamVars(n){
   ['home', 'away'].forEach(side => {
     const L = n ? teamLook(nightTeam(n, side)) : teamLook(DB.us);
     r.setProperty('--' + side, L.fill); r.setProperty('--' + side + '-ink', L.ink);
-    r.setProperty('--' + side + '-txt', L.txt); r.setProperty('--' + side + '-rail', teamLook(n ? nightTeam(n, side) : DB.us, RAIL_BG).txt); r.setProperty('--' + side + '-bg', L.bg); r.setProperty('--' + side + '-pad', L.pad); r.setProperty('--' + side + '-ring', L.ring);
+    r.setProperty('--' + side + '-txt', L.txt); r.setProperty('--' + side + '-rail', L.onrail); r.setProperty('--' + side + '-bg', L.bg); r.setProperty('--' + side + '-pad', L.pad); r.setProperty('--' + side + '-ring', L.ring);
   });
 }
 function ballPickHtml(t, setter){
