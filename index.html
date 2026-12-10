@@ -760,7 +760,8 @@ function controls9(n, m, isS){
     return `<div class="ball ${cls} ${b === 9 ? 'nine' : ''}" onclick="ballTap(${b})">${b}<small>${esc(own)}${b === 9 ? ' · 2 pts' : ''}</small></div>`; };
   const need = isS && r.needsPick;
   let html = `<div class="card"><h3>Rack ${m.racks.length + 1} · ${esc(sideLbl(m, r.breaker))} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
-    <div class="muted" style="margin-bottom:6px">${need ? 'Pick who shoots first for ' + esc(sideLbl(m, need)) + ' below.' : 'Shooting: <strong>' + esc(isS ? shooterNm(m, sh) : sideLbl(m, sh)) + '</strong> · tap a ball when it is pocketed'}</div>
+    ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${esc(sideLbl(m, need))} below.</div>`
+      : `<div style="margin-bottom:6px;color:var(--${sh})">Shooting: <strong style="text-transform:uppercase;font-size:1.2em">${esc(isS ? shooterNm(m, sh) : sideLbl(m, sh))}</strong> · tap a ball when it is pocketed</div>`}
     <div class="balls">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     <div class="row" style="margin-top:8px">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over (miss / foul / safety)</button>` : `<button class="grow pri" onclick="act('end9')">Turn over (miss / foul)</button><button class="grow" onclick="act('safe9')">Defensive shot (safety)</button>`}</div>
