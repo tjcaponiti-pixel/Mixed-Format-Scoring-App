@@ -233,6 +233,29 @@ header.rail::before{top:calc(100% - 11px);background-image:url("data:image/svg+x
 .rackbtns.lock button:not(#deadbtn){opacity:.35;pointer-events:none}
 #deadbtn{white-space:nowrap}
 .rball.pend{outline:2px dashed #f4f1e6;outline-offset:1px}
+/* fix screen, phone-sized */
+.histhead{display:flex;align-items:center;gap:8px;justify-content:space-between}.histhead h3{margin:0}
+button.fixbtn{min-height:30px;padding:3px 8px;font-size:.78em}
+.fixcard h3{margin:12px 0 4px}
+.fixgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:center;justify-items:center}
+.fixhead{font-size:.75em;color:var(--mute);margin-left:58px}
+.fixrow{display:grid;grid-template-columns:54px 1fr;column-gap:4px;row-gap:4px;padding:6px 0;border-top:1px solid #ffffff1a}
+.fixlbl{font-size:.85em;font-weight:600;align-self:center}
+.fixballs{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85em}
+.fstp{display:inline-flex;align-items:center;gap:2px}.fstp b{min-width:1.3em;text-align:center}
+.fstp button{min-height:30px;min-width:30px;padding:0;font-size:1em;border-radius:8px}
+.fball{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;border:2px solid #ffffff55;cursor:pointer}
+.fball.fdead{background:#9a9a9a;color:#222;text-decoration:line-through}
+.fball.fnone{background:transparent;color:var(--mute);border-style:dashed}
+.fpts{margin-left:4px}
+.fwin{cursor:pointer;padding:2px 6px;border:1px solid #ffffff55;border-radius:8px}
+.fixsl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
+.fnote{font-size:.8em;margin:4px 0}
+.fixrow{grid-template-columns:48px 1fr}
+.fixhd{border-top:0;font-size:.72em;color:var(--mute);text-align:center;padding:0}
+.fixgrid{gap:2px}
+.fstp button{min-height:28px;min-width:26px;border-radius:7px}
+.fstp b{min-width:1.1em}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -855,7 +878,7 @@ function viewNight(n){
     if (m) {
       const nmS = side => `<span class="t-${side}">${esc(m.type === 'scotch' ? m[side].players.map(p => p.name.split(' ')[0]).join('/') : pName(m[side].players[0]))}</span>`;
       info = `<div>${nmS('home')} vs ${nmS('away')}</div><div class="muted">${m.format === '8ball' ? '8-ball' : '9-ball'} · SL ${m.home.sl} v ${m.away.sl}${m.race ? ' · race ' + m.race.home + '–' + m.race.away : ' · to ' + m.target.home + '–' + m.target.away}</div>`;
-      if (m.status === 'done') { st = '<span class="pill done">Final</span>'; info += `<div><strong>${tn(n, 'home')} ${m.result.pts.home} – ${m.result.pts.away} ${tn(n, 'away')}</strong></div>`; act = `<button class="grow" onclick="go('match',{mi:${i}})">View / undo</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
+      if (m.status === 'done') { st = '<span class="pill done">Final</span>'; info += `<div><strong>${tn(n, 'home')} ${m.result.pts.home} – ${m.result.pts.away} ${tn(n, 'away')}</strong></div>`; act = `<button class="grow" onclick="go('match',{mi:${i}})">View / undo</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings, points, and more</button>`; }
       else { st = '<span class="pill live">Live</span>'; act = `<button class="pri grow" onclick="go('match',{mi:${i}})">Continue scoring</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
     } else if (i === 4 && n.scotchFormat) info = `<div class="muted">Format: ${n.scotchFormat === '8ball' ? '8-ball' : '9-ball'} (chosen by ${tn(n, n.scotchChooser || 'home')})</div>`;
     return `<div class="card ${m && m.status === 'done' ? 'done' : ''}"><div class="row"><strong class="grow">${i < 4 || n.scotchFormat ? ballIcon(i < 2 || (i === 4 && n.scotchFormat === '8ball')) + ' ' : ''}${i + 1}. ${kindLabel(i)}${i === 4 && n.scotchFormat ? ' (' + n.scotchFormat.replace('ball', '-ball') + ')' : ''}</strong>${st}</div>${info}<div class="row" style="margin-top:8px">${act}</div></div>`;
@@ -1027,7 +1050,7 @@ function controls9(n, m, isS){
       const done = m.racks.map((x, i) => ({ n: i + 1, t: rackPoints(x) })), deadTot = done.reduce((a, x) => a + x.t.dead, 0) + p.dead;
       const bad = done.filter(x => x.t.home + x.t.away + x.t.dead !== 10);
       const chk = !done.length ? '' : bad.length
-        ? `<div class="warn">Check: ${bad.map(x => `rack ${x.n} adds up to ${x.t.home + x.t.away + x.t.dead}, not 10`).join('; ')}. Use Fix innings &amp; more or Undo.</div>`
+        ? `<div class="warn">Check: ${bad.map(x => `rack ${x.n} adds up to ${x.t.home + x.t.away + x.t.dead}, not 10`).join('; ')}. Use Fix innings, points, and more.</div>`
         : `<div class="rackchk">✓ ${done.length === 1 ? 'Rack 1 adds' : 'All ' + done.length + ' finished racks add'} up to 10 (includes dead)</div>`;
       return `<table class="rackscore"><tr><td class="muted" style="font-size:.72em;line-height:1.1">The 9 is worth 2 points</td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td><td class="n muted">Dead</td><td class="n muted">On table</td></tr>
         <tr><td class="muted">This rack</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${left}</td></tr>
@@ -1122,14 +1145,14 @@ function history(n, m){
     if (!m.games.length) return '';
     const run = { home: 0, away: 0 };
     const rows = m.games.map((g, i) => { run[g.winner]++; return `<tr><td>${i + 1}</td><td>${tl(m, g.winner)}<br><span class="muted" style="font-size:.8em">${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</span></td><td class="n">${run.home}–${run.away}</td>${S ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`; }).join('');
-    return `<div class="card"><h3>Game by game</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">To check with the other team. DS = defensive shots.</p>
+    return `<div class="card"><div class="histhead"><h3>Game by game</h3>${S ? '' : `<button class="sm fixbtn" onclick="go('fix',{mi:V.mi})">Fix innings, points, and more</button>`}</div><p class="muted" style="margin:0 0 4px;font-size:.8em">To check with the other team. DS = defensive shots.</p>
       <table class="rbr"><tr><th>Game</th><th>Won by</th><th class="n">Score</th>${S ? '' : '<th class="n">Inn.</th><th class="n">DS</th>'}</tr>${rows}</table></div>`;
   }
   if (!m.racks.length) return '';
   const run = { home: 0, away: 0 };
   const rows = m.racks.map((r, i) => { const p = rackPoints(r); run.home += p.home; run.away += p.away; const ok = p.home + p.away + p.dead === 10;
     return `<tr><td>${i + 1}${r.flags.breakAndRun ? ' <span class="muted" style="font-size:.75em">B&amp;R</span>' : ''}${r.flags.nineOnSnap ? ' <span class="muted" style="font-size:.75em">9 snap</span>' : ''}</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${ok ? '✓ 10' : `<span style="color:#ff8a80">${p.home + p.away + p.dead}</span>`}</td><td class="n">${run.home}–${run.away}</td>${S ? '' : `<td class="n">${r.innings}</td>`}</tr>`; }).join('');
-  return `<div class="card"><h3>Rack by rack</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">To check with the other team. Every rack totals 10.</p>
+  return `<div class="card"><div class="histhead"><h3>Rack by rack</h3>${S ? '' : `<button class="sm fixbtn" onclick="go('fix',{mi:V.mi})">Fix innings, points, and more</button>`}</div><p class="muted" style="margin:0 0 4px;font-size:.8em">To check with the other team. Every rack totals 10.</p>
     <table class="rbr"><tr><th>Rack</th><th class="n">${tl(m, 'home')}</th><th class="n">${tl(m, 'away')}</th><th class="n">Dead</th><th class="n">Total</th><th class="n">Score</th>${S ? '' : '<th class="n">Inn.</th>'}</tr>${rows}</table></div>`;
 }
 /* ---------- summary / submit ---------- */
@@ -1180,20 +1203,48 @@ window.dockHtml = function(){
 
 function heardHtml(){ const h = window.heardMsg; const on = h && Date.now() - h.at < 8000; return `<div id="heard" class="${on ? 'show ' + h.cls : ''}">${on ? esc(h.msg) : ''}</div>`; }
 
-/* ---------- quick manual fix (innings, defensive shots, timeouts) ---------- */
+/* ---------- manual fix (Tom 2026-12-10): innings, defensive shots, points/ball credits, game winners, skill levels, timeouts; phone-sized ---------- */
 function viewFix(n){
   const x = n.matches[V.mi], m = x && x.m; if (!m) return viewNight(n);
-  if (m.type === 'scotch') return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button></div><div class="card"><h2>${kindLabel(V.mi)}</h2><p>Nothing to fix: scotch has no innings, defensive shots or timeouts. Use Undo on the match screen.</p></div>`;
-  const is8 = m.format === '8ball'; const list = is8 ? m.games : m.racks;
-  const step = (which, idx, field, side, val, min) => `<span class="stp"><button class="sm" onclick="fixAdj('${which}',${idx},'${field}','${side}',-1)">−</button><b>${val}</b><button class="sm" onclick="fixAdj('${which}',${idx},'${field}','${side}',1)">+</button></span>`;
-  const row = (g, which, idx, label) => `<tr><td>${label}</td><td class="n">${step(which, idx, 'innings', '', g.innings)}</td><td class="n">${step(which, idx, 'ds', 'home', g.ds.home)}</td><td class="n">${step(which, idx, 'ds', 'away', g.ds.away)}</td></tr>`;
-  let rows = list.map((g, i) => row(g, 'list', i, (is8 ? 'Game ' : 'Rack ') + (i + 1))).join('');
-  if (m.status !== 'done') rows += row(m.cur, 'cur', 0, (is8 ? 'Game ' : 'Rack ') + (list.length + 1) + ' (now)');
-  return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button><button class="ghost" onclick="go('match',{mi:${V.mi}})">Open match</button></div>
-  <div class="card"><h2>Fix: ${kindLabel(V.mi)}</h2><p class="muted"><span class="t-home">${esc(pName(m.home.players[0]))}</span> (home) v <span class="t-away">${esc(pName(m.away.players[0]))}</span> (away). Undo on the match screen reverses changes.</p>
-  <table><tr><th></th><th class="n">Innings</th><th class="n">Def. shots<br>${tl(m, 'home')}</th><th class="n">Def. shots<br>${tl(m, 'away')}</th></tr>${rows}</table>
-  <h3>Timeouts used</h3><div class="row"><div class="grow">${tl(m, 'home')} ${step('m', 0, 'to', 'home', m.to.home)} <span class="muted">in the match (${m.toLimit.home} per ${m.format === '8ball' ? 'game' : 'rack'})</span></div><div class="grow">${tl(m, 'away')} ${step('m', 0, 'to', 'away', m.to.away)} <span class="muted">in the match (${m.toLimit.away} per ${m.format === '8ball' ? 'game' : 'rack'})</span></div></div>
-  <p class="muted">To change who won a ${is8 ? 'game' : 'rack'}, use Undo on the match screen.</p></div>`;
+  const back = `<div class="row"><button class="ghost" onclick="go('match',{mi:${V.mi}})">← Back to match</button><button class="ghost" onclick="go('night')">All matches</button></div>`;
+  if (m.type === 'scotch') return back + `<div class="card"><h2>${kindLabel(V.mi)}</h2><p>Scotch has no innings, defensive shots or timeouts. Use Undo on the match screen.</p></div>`;
+  const is8 = m.format === '8ball', list = is8 ? m.games : m.racks, live = m.status !== 'done';
+  const st = (which, idx, field, side, val) => `<span class="fstp"><button onclick="fixAdj('${which}',${idx},'${field}','${side}',-1)">−</button><b>${val}</b><button onclick="fixAdj('${which}',${idx},'${field}','${side}',1)">+</button></span>`;
+  const chip = (r, which, idx, b) => { const v = r.balls[b]; const sty = v === 'home' || v === 'away' ? `background:var(--${v});color:var(--${v}-ink);border-color:var(--${v})` : '';
+    return `<span class="fball ${v === 'dead' ? 'fdead' : v ? '' : 'fnone'}" style="${sty}" onclick="fixBall9('${which}',${idx},${b})">${b}</span>`; };
+  const block = (g, which, idx, label) => {
+    let h = `<div class="fixrow"><div class="fixlbl">${label}</div><div class="fixgrid">${st(which, idx, 'innings', '', g.innings)}${st(which, idx, 'ds', 'home', g.ds.home)}${st(which, idx, 'ds', 'away', g.ds.away)}</div>`;
+    if (!is8) { const p = rackPoints(g); h += `<div class="fixballs">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(b => chip(g, which, idx, b)).join('')}<span class="muted fpts">${p.home}–${p.away}${p.dead ? ' · ' + p.dead + ' dead' : ''}</span></div>`; }
+    else if (which === 'list') h += `<div class="fixballs">Won by <span class="fwin" onclick="fixWinner8(${idx})">${tl(m, g.winner)} ⇄</span></div>`;
+    return h + '</div>'; };
+  let rows = list.map((g, i) => block(g, 'list', i, (is8 ? 'Game ' : 'Rack ') + (i + 1))).join('');
+  if (live) rows += block(m.cur, 'cur', 0, (is8 ? 'Game ' : 'Rack ') + (list.length + 1) + '<br><span class="muted" style="font-weight:400">now</span>');
+  const slMax = is8 ? 7 : 9, slMin = is8 ? 2 : 1;
+  const slRow = side => `<div class="fixsl">${tl(m, side)} <span class="muted">SL</span> ${live ? st('sl', 0, 'sl', side, m[side].sl) : `<b>${m[side].sl}</b>`} <span class="muted">${is8 ? 'race ' + m.race[side] : m.target[side] + ' pts'}</span></div>`;
+  const toRow = side => `<div class="fixsl">${tl(m, side)} <span class="muted">used</span> ${st('m', 0, 'to', side, m.to[side])} <span class="muted">${m.toLimit[side]} per ${is8 ? 'game' : 'rack'}</span></div>`;
+  return back + `<div class="card fixcard"><h2>Fix: ${kindLabel(V.mi)}</h2>
+  <h3>Skill levels</h3>${slRow('home')}${slRow('away')}
+  <h3>${is8 ? 'Games' : 'Racks'}</h3>
+  <div class="fixrow fixhd"><div></div><div class="fixgrid"><span>Innings</span><span>Def. shots ${tl(m, 'home')}</span><span>Def. shots ${tl(m, 'away')}</span></div></div>
+  ${is8 ? '' : `<p class="muted fnote">Tap a ball to change who made it: ${tl(m, 'home')} → ${tl(m, 'away')} → dead.</p>`}
+  ${rows}
+  <h3>Timeouts</h3>${toRow('home')}${toRow('away')}
+  <p class="muted fnote">Undo on the match screen reverses any change.</p></div>`;
+}
+function fixMatch(){ const n = night(); return n.matches[V.mi].m; }
+function fixBall9(which, idx, b){
+  const m = fixMatch(), r = which === 'cur' ? m.cur : m.racks[idx], v = r.balls[b];
+  if (b === 9 && which === 'list') return toast('The 9 ends the rack. To change it, use Undo on the match screen.');
+  const order = which === 'cur' ? [null, 'home', 'away', 'dead'] : ['home', 'away', 'dead'];
+  if (b === 9) return toast('Tap the 9 on the match screen.');
+  pushUndo(m); r.balls[b] = order[(order.indexOf(v) + 1) % order.length];
+  fixCheck(m); save(); render();
+}
+function fixWinner8(idx){ const m = fixMatch(), g = m.games[idx]; pushUndo(m); g.winner = other(g.winner); fixCheck(m); save(); render(); }
+function fixCheck(m){
+  if (m.status === 'done') { const w = m.result && m.result.winner; finishMatch(m); if (m.result.winner !== w) toast('Match result updated'); return; }
+  const p = m.format === '8ball' ? gamesWon8(m) : points9(m), g = m.format === '8ball' ? m.race : m.target;
+  ['home', 'away'].forEach(sd => { if (p[sd] >= g[sd]) toast(sideLbl(m, sd) + ' has reached the goal. Finish it on the match screen.'); });
 }
 function fixAdj(which, idx, field, side, d){
   const n = night(), m = n.matches[V.mi].m; pushUndo(m);
@@ -1201,6 +1252,9 @@ function fixAdj(which, idx, field, side, d){
   if (field === 'innings') t.innings = Math.max(0, t.innings + d);
   else if (field === 'ds') t.ds[side] = Math.max(0, t.ds[side] + d);
   else if (field === 'to') m.to[side] = Math.max(0, m.to[side] + d);
+  else if (field === 'sl') { const lo = m.format === '8ball' ? 2 : 1, hi = m.format === '8ball' ? 7 : 9; m[side].sl = Math.min(hi, Math.max(lo, m[side].sl + d));
+    if (m.format === '8ball') m.race = raceFor8(m.home.sl, m.away.sl); else m.target = { home: targetFor9(m.home.sl), away: targetFor9(m.away.sl) };
+    m.toLimit[side] = timeoutLimit(m[side].sl); }
   save(); render();
 }
 
