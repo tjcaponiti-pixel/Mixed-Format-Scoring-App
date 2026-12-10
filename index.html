@@ -908,7 +908,7 @@ function controls9(n, m, isS){
     ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${tl(m, need)} below.</div>`
       : `<div style="margin-bottom:6px">Shooting: ${shooterHtml(m, sh, isS)} · tap a ball when it is pocketed</div>`}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
-    <div class="muted" style="text-align:center;font-size:.8em">The 9 (center) is worth 2 points</div>
+    <div class="muted" style="text-align:center;font-size:.8em">The 9 is worth 2 points</div>
     <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     <div class="row" style="margin-top:8px">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over (miss / foul / safety)</button>` : `<button class="grow pri" onclick="act('end9')">Turn over (miss / foul)</button><button class="grow" onclick="act('safe9')">Defensive shot (safety)</button>`}</div>
     ${isS ? '' : `<div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`}
