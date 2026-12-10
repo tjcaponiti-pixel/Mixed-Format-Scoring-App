@@ -146,6 +146,33 @@ button.fill-home .t-home,button.fill-away .t-away{box-shadow:none}
 .rball.dead::after{content:'';position:absolute;inset:6%;z-index:3;pointer-events:none;background:linear-gradient(45deg,transparent calc(50% - 2px),#000 calc(50% - 2px),#000 calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(-45deg,transparent calc(50% - 2px),#000 calc(50% - 2px),#000 calc(50% + 2px),transparent calc(50% + 2px))}
 .rackscore{background:#0003;border:1px solid #f4f1e655;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95em;line-height:1.7}
 .rackscore b{font-size:1.15em}
+/* compact 9-ball rack card so everything fits on a phone screen */
+.rack{--d:clamp(46px, min(19vw, calc((100svh - 520px) / 4.46)), 86px);margin-top:8px;margin-bottom:4px}
+.rackcard{padding:10px 12px}
+.rackcard h3{margin:0 0 2px}
+.rackscore{font-size:.85em;line-height:1.55;padding:5px 9px;margin:4px 0}
+.rackscore b{font-size:1.1em}
+.rackbtns .row{margin-top:6px}
+.rackbtns button{min-height:42px;padding:6px 10px}
+.rackbtns button.slim{min-height:34px;padding:3px 10px;font-size:.92em}
+/* shorter bottom rail (Tom 2026-12-10) */
+.dock{padding:12px 10px calc(5px + env(safe-area-inset-bottom))}
+.dock button{min-height:38px;padding:4px 10px;font-size:.95em}
+.dock .mic{width:auto;height:38px;flex:0 0 64px;border-radius:19px;font-size:1.1em}
+body{padding-bottom:64px}
+/* slimmer top rail */
+header.rail{padding-top:6px;padding-bottom:13px}
+header.rail .nav{margin-top:4px}
+header.rail .nav button{min-height:30px;padding:2px 12px}
+.rack{--d:clamp(46px, min(19vw, calc((100svh - 445px) / 4.46)), 86px)}
+.rack{--d:clamp(44px, min(19vw, calc((100svh - 500px) / 4.46)), 86px)}
+.rackbtns button{min-height:40px} .rackbtns button.slim{min-height:32px}
+table.rackscore{width:100%;border-collapse:separate;border-spacing:0;font-size:.85em;line-height:1.3;padding:3px 6px;margin:4px 0;display:table}
+table.rackscore td{padding:2px 3px;border:0}
+table.rackscore b{font-size:1.2em}
+.rackbtns button.slim{white-space:nowrap;font-size:.88em}
+.rack{--d:clamp(44px, min(19vw, calc((100svh - 445px) / 4.46)), 86px)}
+table.rackscore td:first-child{white-space:nowrap} table.rackscore td[colspan]{white-space:nowrap;font-size:.75em}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -914,18 +941,19 @@ function controls9(n, m, isS){
     const [x, y] = RACK_POS[b];
     return `<div class="rball bc${b} ${cls}" style="left:calc(50% + ${x} * var(--d) - var(--d) / 2);top:calc(${y} * var(--d) * .866)" onclick="ballTap(${b})"><b>${b}</b><small>${esc(own)}</small></div>`; };
   const need = isS && r.needsPick;
-  let html = `<div class="card"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
-    ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${tl(m, need)} below.</div>`
-      : `<div style="margin-bottom:6px">Shooting: ${shooterHtml(m, sh, isS)} · tap a ball when it is pocketed</div>`}
+  let html = `<div class="card rackcard" id="rackcard"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
+    ${need ? `<div class="muted" style="margin-bottom:4px">Pick who shoots first for ${tl(m, need)} below.</div>`
+      : `<div style="margin-bottom:4px">Shooting: ${shooterHtml(m, sh, isS)}</div>`}
     ${(() => { const p = rackPoints(r), tot = points9(m), left = 10 - p.home - p.away - p.dead;
-      return `<div class="rackscore"><div><span class="muted">This rack</span> ${tl(m, 'home')} <b>${p.home}</b> · ${tl(m, 'away')} <b>${p.away}</b></div>
-        <div class="muted">${p.dead ? `Dead <b>${p.dead}</b> · ` : ''}Still on the table <b>${left}</b> of 10</div>
-        <div><span class="muted">Match total</span> ${tl(m, 'home')} <b>${tot.home}</b> · ${tl(m, 'away')} <b>${tot.away}</b></div></div>`; })()}
+      return `<table class="rackscore"><tr><td></td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td><td class="n muted">Dead</td><td class="n muted">On table</td></tr>
+        <tr><td class="muted">This rack</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${left}</td></tr>
+        <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b></td><td class="n"><b>${tot.away}</b></td><td colspan="2" class="n muted" style="font-size:.8em">The 9 is worth 2 points</td></tr></table>`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
-    <div class="muted" style="text-align:center;font-size:.8em">The 9 is worth 2 points</div>
-    <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
-    <div class="row" style="margin-top:8px">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over (miss / foul / safety)</button>` : `<button class="grow pri" onclick="act('end9')">Turn over (miss / foul)</button><button class="grow" onclick="act('safe9')">Defensive shot (safety)</button>`}</div>
-    ${isS ? '' : `<div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`}
+    <div class="rackbtns">
+    <div class="row">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri" onclick="act('end9')">Turn over</button><button class="grow" onclick="act('safe9')">Defensive shot</button>`}</div>
+    <div class="row"><button class="grow slim" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
+    ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow slim away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`}
+    </div>
     <p class="muted">Rack total is always 10 points: balls 1 to 8 are 1 each, the 9 is 2. Dead balls count toward the rack but go to nobody.</p></div>`;
   return html;
 }
@@ -1068,6 +1096,7 @@ function fixAdj(which, idx, field, side, d){
   else if (field === 'to') m.to[side] = Math.max(0, Math.min(m.toLimit[side], m.to[side] + d));
   save(); render();
 }
+
 
 /* ===== Voice input (Web Speech API; Chrome needs internet for this) ===== */
 const NUMW = { one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,fore:4,five:5,six:6,sticks:6,sics:6,seven:7,eight:8,ate:8,nine:9,nein:9 };
@@ -1580,5 +1609,11 @@ function standingsSave(){
   DB.standings = { rows: r.rows, session: r.session, updated: new Date().toISOString().slice(0, 10) };
   save(); window.STP = null; go('home'); toast('Standings saved');
 }
+
+/* Tom 2026-12-10: keep the whole 9-ball rack area on screen. When a 9-ball match opens, scroll so the rack card sits just under the header. */
+(function(){ const prev = window.afterRender; window.afterRender = function(){ if (prev) prev();
+  const c = document.getElementById('rackcard'); if (!c || V.name !== 'match') { window.rackScrollKey = null; return; }
+  const key = (V.nightId || '') + ':' + V.mi; if (window.rackScrollKey === key) return; window.rackScrollKey = key;
+  const h = document.querySelector('header.rail'); window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - (h ? h.offsetHeight : 0) - 6); }; })();
 render();
 </script></body></html>
