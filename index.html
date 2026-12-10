@@ -569,11 +569,12 @@ function teamBall(t){
   const n = parseInt(d.num || t.num || String(d.full || t.full || '').slice(-2), 10);
   return n >= 1 ? ((n - 1) % 15) + 1 : 0;
 }
+/* Tom 2026-12-10: team 08 shows in true black on the green cards (about 3:1 contrast; bold text). */
 function teamLook(t, on){
   const bgc = on || CARD_BG, b = teamBall(t);
   if (!b) return { txt: readable('#cccccc', bgc), bg: 'transparent', pad: '0', ring: 'transparent', fill: '#9aa7a0', ink: '#111111', ball: 0 };
   const hex = BALL_HEX[b > 8 ? b - 8 : b], stripe = b > 8;
-  return { txt: stripe ? readable(hex, '#ffffff') : readable(hex, bgc), bg: stripe ? '#ffffff' : 'transparent', pad: stripe ? '.3em' : '0', ring: stripe ? hex : 'transparent', fill: hex, ink: lum(hex) < 0.2 ? '#ffffff' : '#111111', ball: b };
+  return { txt: stripe ? readable(hex, '#ffffff') : (b === 8 && bgc === CARD_BG) ? '#111111' : readable(hex, bgc), bg: stripe ? '#ffffff' : 'transparent', pad: stripe ? '.3em' : '0', ring: stripe ? hex : 'transparent', fill: hex, ink: lum(hex) < 0.2 ? '#ffffff' : '#111111', ball: b };
 }
 const nightTeam = (n, side) => teamOfSide(n, side) === 'us' ? n.us : n.opp;
 /* Inline team-colored text: solid-ball teams = colored text; stripe teams = white tag with colored text */
