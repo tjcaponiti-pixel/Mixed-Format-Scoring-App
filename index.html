@@ -1032,7 +1032,7 @@ function ballTap(b){
 }
 /* Tom 2026-12-10: a 9 made on a foul is spotted: turn passes, rack goes on */
 function nineSpot(m){ const isS = m.type === 'scotch'; if (isS) { const res = nineBallScotch(m, false); if (res && res.ok === false) return toast(res.why); } else nineBall(m, m.cur.shooter, false); afterAction();
-  modal(`<h2>Spot the 9</h2><p>Put the 9 back on the spot. The rack is not over.</p><p>Now shooting: ${tl(m, m.cur.shooter)}</p><button class="pri" onclick="closeModal()">OK</button>`); }
+  modal(`<h2>Spot the 9</h2><p>The rack is not over.</p><p>Now shooting: ${tl(m, m.cur.shooter)}</p><button class="pri" onclick="closeModal()">OK</button>`); }
 function nineModal(){ /* Tom 2026-12-10: the breaker's first turn (other balls may be marked already) -> 9 on the snap or break and run */
   const m = curMatch(), r = m.cur, isS = m.type === 'scotch';
   const first = isS ? !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && r.shots === 0
@@ -1040,7 +1040,7 @@ function nineModal(){ /* Tom 2026-12-10: the breaker's first turn (other balls m
   modal(`<h2>The 9 ball</h2>${first && !isS
     ? `<button class="pri" onclick="nineDo('snap')">9 on the snap</button><button class="pri" onclick="nineDo('legal')">Break and run</button>`
     : `<button class="pri" onclick="nineDo('legal')">Made legally</button>${first ? '<button onclick="nineDo(\'snap\')">9 on the snap</button>' : ''}`}
-    <button onclick="nineDo('scratch')">Made on a foul (9 is spotted)</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
+    <button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
 function nineDo(kind){
   const m = curMatch(), isS = m.type === 'scotch'; closeModal();
