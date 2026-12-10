@@ -230,6 +230,9 @@ html,body{background:radial-gradient(130% 90% at 50% 40%,#ffffff12,#0000 55%,#00
 header.rail::before,.dock::after{content:'';position:absolute;left:0;right:0;height:40px;pointer-events:none;background-repeat:no-repeat;background-size:40px 40px,40px 40px}
 header.rail::before{top:calc(100% - 11px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23000'/%3E%3Cstop offset='.75' stop-color='%23080604'/%3E%3Cstop offset='1' stop-color='%231c120a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='6' cy='12' r='12.5' fill='%232b1a0d'/%3E%3Ccircle cx='6' cy='12' r='10.5' fill='url(%23g)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23000'/%3E%3Cstop offset='.75' stop-color='%23080604'/%3E%3Cstop offset='1' stop-color='%231c120a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='34' cy='12' r='12.5' fill='%232b1a0d'/%3E%3Ccircle cx='34' cy='12' r='10.5' fill='url(%23g)'/%3E%3C/svg%3E");background-position:left top,right top}
 .dock::after{top:auto;bottom:calc(100% - 11px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23000'/%3E%3Cstop offset='.75' stop-color='%23080604'/%3E%3Cstop offset='1' stop-color='%231c120a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='6' cy='28' r='12.5' fill='%232b1a0d'/%3E%3Ccircle cx='6' cy='28' r='10.5' fill='url(%23g)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23000'/%3E%3Cstop offset='.75' stop-color='%23080604'/%3E%3Cstop offset='1' stop-color='%231c120a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='34' cy='28' r='12.5' fill='%232b1a0d'/%3E%3Ccircle cx='34' cy='28' r='10.5' fill='url(%23g)'/%3E%3C/svg%3E");background-position:left bottom,right bottom}
+.rackbtns.lock button:not(#deadbtn){opacity:.35;pointer-events:none}
+#deadbtn{white-space:nowrap}
+.rball.pend{outline:2px dashed #f4f1e6;outline-offset:1px}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -1012,8 +1015,9 @@ function finishGame8(w, reason, flags){
 function controls9(n, m, isS){
   const r = m.cur; const sh = r.shooter;
   const cap = !isS ? '' : '';
-  const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'dead' ? 'dead' : v ? 'made' : ''; /* Tom 2026-12-10: made balls = same gray as dead + 'made' + team-color ring; dead = gray + X */
+  const ballCell = b => { const v = r.balls[b]; let cls = v ? v : 'n'; let own = v === 'dead' ? 'dead' : v ? 'made' : ''; /* Tom 2026-12-10: made balls = same gray as dead + 'made' + team-color ring; dead = gray + X */
     const [x, y] = RACK_POS[b];
+    if (!v && window.deadArmed && (window.deadPick || []).includes(b)) { cls = 'dead pend'; own = 'dead'; }
     return `<div class="rball bc${b} ${cls}" style="left:calc(50% + ${x} * var(--d) - var(--d) / 2);top:calc(${y} * var(--d) * .866)" onclick="ballTap(${b})"><b>${b}</b><small>${esc(own)}</small></div>`; };
   const need = isS && r.needsPick;
   let html = `<div class="card rackcard" id="rackcard"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
@@ -1029,19 +1033,30 @@ function controls9(n, m, isS){
         <tr><td class="muted">This rack</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${left}</td></tr>
         <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b><span class="muted" style="font-size:.85em"> / ${m.target.home}</span></td><td class="n"><b>${tot.away}</b><span class="muted" style="font-size:.85em"> / ${m.target.away}</span></td><td class="n">${deadTot}</td><td></td></tr></table>${chk}`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
-    <div class="rackbtns">
+    <div class="rackbtns${window.deadArmed && (window.deadPick || []).length ? ' lock' : ''}">
     <div class="row">${isS ? `<button class="grow pri big1" onclick="act('shotover')">Shot over</button>` : `<button class="grow big1 fill-${sh}" onclick="act('end9')">${tl(m, sh)}: turn is over</button>`}</div>
     ${isS ? '' : `<div class="row"><button class="grow mid" onclick="act('safe9')">Defensive shot by ${tl(m, sh)}</button><button class="grow mid ${sh}-btn" ${toLeft(m, sh) <= 0 ? 'disabled' : ''} onclick="act('to','${sh}')">Timeout by ${tl(m, sh)} <span class="toleft">${toLeft(m, sh)}/${m.toLimit[sh]} left</span></button></div>`}
-    <div class="row"><button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
+    <div class="row"><button class="grow mid" id="deadbtn" onclick="deadMode()">${deadLabel()}</button></div>
     </div></div>`;
   return html;
 }
 const shooterNm = (m, side) => { const c = m.cur, s = c.slot && c.slot[side]; return s ? m[side].players[s === 'A' ? 0 : 1].name + ' (' + sideLbl(m, side) .split(' ')[0] + ' team)' : sideLbl(m, side); };
-function deadMode(){ window.deadArmed = !window.deadArmed; render(); }
+/* Tom 2026-12-10: tap several balls, then press the button again to confirm them all. Any other action cancels an empty pick. */
+function deadLabel(){ if (!window.deadArmed) return 'Mark dead ball(s)'; const p = (window.deadPick || []).slice().sort((a, b) => a - b);
+  return p.length ? 'Confirm dead: ' + (p.length > 1 ? p.slice(0, -1).join(', ') + ' and ' + p[p.length - 1] : p[0]) : 'Tap dead balls · Cancel'; }
+function deadCancel(){ window.deadArmed = false; window.deadPick = []; }
+function deadMode(){
+  if (!window.deadArmed) { window.deadArmed = true; window.deadPick = []; return render(); }
+  const p = (window.deadPick || []).slice(); deadCancel(); if (!p.length) return render();
+  const m = curMatch(), r = m.cur, rest = p.filter(b => b !== 9 && !r.balls[b]);
+  if (rest.length) { pushUndo(m); rest.forEach(b => { r.balls[b] = 'dead'; }); }
+  if (p.includes(9)) return nineSpot(m);
+  afterAction();
+}
 function ballTap(b){
   const m = curMatch(); if (!m || m.status === 'done') return; const r = m.cur, isS = m.type === 'scotch';
   if (r.balls[b]) return fixBall(b);
-  if (window.deadArmed) { window.deadArmed = false; if (b === 9) return nineSpot(m); dead(m, b); return afterAction(); }
+  if (window.deadArmed) { if (r.balls[b]) return; const p = window.deadPick = window.deadPick || []; const i = p.indexOf(b); if (i >= 0) p.splice(i, 1); else p.push(b); return render(); }
   if (b === 9) return nineModal();
   const sd = m.cur.shooter; const res = isS ? pocketScotch(m, b) : pocket(m, b); if (!res.ok) return toast(res.why); if (clinch9(m, sd)) toast('Match point reached: balls left on the table marked dead'); afterAction();
 }
@@ -1084,7 +1099,7 @@ function scotchTurnHtml(n, m){
 
 /* ---------- actions ---------- */
 function act(kind, a, b){
-  const m = curMatch(); if (!m) return;
+  const m = curMatch(); if (!m) return; deadCancel();
   if (kind === 'inning8') addInning8(m);
   else if (kind === 'end8') endTurn8(m);
   else if (kind === 'safe8') safety8(m);
@@ -1096,7 +1111,7 @@ function act(kind, a, b){
   else if (kind === 'pick') pickFirstShooter(m, a, b);
   afterAction();
 }
-function doUndo(){ const m = curMatch(); if (!m) return; if (!undo(m)) return toast('Nothing to undo'); afterAction(); toast('Undone'); }
+function doUndo(){ const m = curMatch(); if (!m) return; deadCancel(); if (!undo(m)) return toast('Nothing to undo'); afterAction(); toast('Undone'); }
 function deleteMatch(){ if (!confirm('Delete this match and start it over?')) return; const n = night(); n.matches[V.mi] = null; save(); go('night'); }
 
 /* ---------- history ---------- */
@@ -1226,7 +1241,7 @@ function runVoice(c){
     case 'gameover': if (!is8) return 'Game over is for 8-ball; in 9-ball say "9 ball in"'; gameOverShooter(); return 'Game over: how did it end?';
     case 'g8': { const sh = m.cur.shooter || m.cur.breaker; if ((c.bnr || c.code === 'break8' || c.code === 'break_scratch8') && !(sh === m.cur.breaker && !(m.cur.passes || m.cur.shots))) return 'Only on the break'; const win = c.code === 'pocketed8' || c.code === 'break8'; const winner = win ? sh : other(sh); closeModal(); finishGame8(winner, c.code, c.bnr ? { breakAndRun: true } : {}); return c.bnr ? 'Break and run: game won' : win ? (c.code === 'break8' ? '8 on the break: game won' : 'Made the 8: game won') : 'Game lost (' + REASON[c.code] + ')'; }
     case 'ball': if (is8) return '8-ball: use the buttons'; if (c.n === 9) { ballTap(9); return nineFirst(m) ? '9 ball: 9 on the snap or break and run?' : '9 ball: tap Made legally'; } { const r = m.cur.balls[c.n]; if (r) return 'Ball ' + c.n + ' already marked'; ballTap(c.n); return c.n + ' ball in'; }
-    case 'dead': if (is8) return 'Dead balls are 9-ball only'; if (m.cur.balls[c.n]) return 'Ball ' + c.n + ' already marked'; window.deadArmed = true; ballTap(c.n); return c.n === 9 ? 'Spot the 9. Rack is not over' : 'Dead ball ' + c.n;
+    case 'dead': if (is8) return 'Dead balls are 9-ball only'; if (m.cur.balls[c.n]) return 'Ball ' + c.n + ' already marked'; deadCancel(); if (c.n === 9) nineSpot(m); else { dead(m, c.n); afterAction(); } return c.n === 9 ? 'Spot the 9. Rack is not over' : 'Dead ball ' + c.n;
     case 'snap': if (is8) return '9-ball only'; if (!nineFirst(m)) return 'Snap only counts on the break'; closeModal(); nineDo('snap'); return '9 on the snap';
     case 'bnr': if (is8) return 'Say "game over", then "break and run"'; if (!nineFirst(m)) return 'Break and run only on the breaker\'s first turn'; closeModal(); nineDo('legal'); return 'Break and run';
     case 'scratch': act(isS ? 'shotover' : is8 ? 'end8' : 'end9'); return 'Scratch, turn passes';
