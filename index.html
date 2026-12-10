@@ -648,6 +648,8 @@ const FINALS_2026 = { week: 'Finals', label: 'Division Finals', date: '2026-12-1
   const tom = DB.us.players.find(p => p.num === '21212317'); if (tom && tom.sl8 === 3 && !DB.tomSl8Fix) { tom.sl8 = 4; } DB.tomSl8Fix = true; // APA 8-ball page shows SL 4
   if (!DB.us.sheetNum) DB.us.sheetNum = '114/115 02';
   DB.schedule.forEach(r => { if (r.label === 'Division finals') r.label = 'Division Finals'; });
+  // Tom 2026-12-10: remove the "Playoff (test)" 12-03 entry, once (nights started from it keep their data)
+  if (!DB.testSchedGone) { const i = DB.schedule.findIndex(r => r.test); if (i >= 0) { DB.schedule.splice(i, 1); DB.nights.forEach(n => { if (n.schedIdx === i) n.schedIdx = -1; else if (n.schedIdx > i) n.schedIdx--; }); } DB.testSchedGone = true; }
 })();
 function save(){
   DB.updated = Date.now();
