@@ -1038,10 +1038,10 @@ function ballTap(b){
 /* Tom 2026-12-10: a 9 made on a foul is spotted: turn passes, rack goes on */
 function nineSpot(m){ const isS = m.type === 'scotch'; if (isS) { const res = nineBallScotch(m, false); if (res && res.ok === false) return toast(res.why); } else nineBall(m, m.cur.shooter, false); afterAction();
   modal(`<h2>Spot the 9</h2><p>The rack is not over.</p><p>Now shooting: ${tl(m, m.cur.shooter)}</p><button class="pri" onclick="closeModal()">OK</button>`); }
+function nineFirst(m){ const r = m.cur; return m.type === 'scotch' ? !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && r.shots === 0 : r.shooter === r.breaker && (r.passes || 0) === 0; }
 function nineModal(){ /* Tom 2026-12-10: the breaker's first turn (other balls may be marked already) -> 9 on the snap or break and run */
   const m = curMatch(), r = m.cur, isS = m.type === 'scotch';
-  const first = isS ? !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && r.shots === 0
-    : r.shooter === r.breaker && (r.passes || 0) === 0;
+  const first = nineFirst(m);
   modal(`<h2>The 9 ball</h2>${first && !isS
     ? `<button class="pri" onclick="nineDo('snap')">9 on the snap</button><button class="pri" onclick="nineDo('legal')">Break and run</button>`
     : `<button class="pri" onclick="nineDo('legal')">Made legally</button>${first ? '<button onclick="nineDo(\'snap\')">9 on the snap</button>' : ''}`}
@@ -1189,12 +1189,16 @@ function parseVoice(raw){
   if (has(/\b(undo|go back|take that back)\b/)) return { cmd: 'undo' };
   if (has(/\b(game over|game is over|wins|won the game|won)\b/) && !has(/\bball\b/)) return { cmd: 'gameover' };
   if (window.go8Open) { // answering the Game over question
+    if (has(/\bbreak (and|n) run\b/)) return { cmd: 'g8', code: 'pocketed8', bnr: true };
+    if (has(/\bon the break\b/) && has(/\b(scratch|scratched)\b/)) return { cmd: 'g8', code: 'break_scratch8' };
+    if (has(/\bon the break\b/)) return { cmd: 'g8', code: 'break8' };
     if (has(/\bwrong pocket\b/)) return { cmd: 'g8', code: 'wrong8' };
     if (has(/\bearly\b/)) return { cmd: 'g8', code: 'early8' };
     if (has(/\b(scratch|scratched)\b/)) return { cmd: 'g8', code: 'opp_scratch8' };
     if (has(/\b(made|make|in|legal|sunk|pocketed)\b/)) return { cmd: 'g8', code: 'pocketed8' };
   }
   if (has(/\b(9|nine) on the snap\b|\bnine snap\b|\bon the snap\b/)) return { cmd: 'snap' };
+  if (has(/\bbreak (and|n) run\b/)) return { cmd: 'bnr' };
   if (has(/\b(dead|deadball)\b/)) { const n = numFrom(t); return n ? { cmd: 'dead', n } : null; }
   if (has(/\b(scratch|foul)\b/)) return { cmd: 'scratch' };
   if (has(/\b(safety|safe|defensive|defense)\b/)) return { cmd: 'safety' };
@@ -1210,15 +1214,16 @@ function runVoice(c){
   switch (c.cmd) {
     case 'undo': doUndo(); return 'Undone';
     case 'gameover': if (!is8) return 'Game over is for 8-ball; in 9-ball say "9 ball in"'; gameOverShooter(); return 'Game over: how did it end?';
-    case 'g8': { const sh = m.cur.shooter || m.cur.breaker; const winner = c.code === 'pocketed8' ? sh : other(sh); closeModal(); finishGame8(winner, c.code, {}); return c.code === 'pocketed8' ? 'Made the 8: game won' : 'Game lost (' + REASON[c.code] + ')'; }
-    case 'ball': if (is8) return '8-ball: use the buttons'; if (c.n === 9) { nineDo('legal'); return '9 ball in'; } { const r = m.cur.balls[c.n]; if (r) return 'Ball ' + c.n + ' already marked'; ballTap(c.n); return c.n + ' ball in'; }
-    case 'dead': if (is8) return 'Dead balls are 9-ball only'; if (c.n === 9) return '9 cannot be dead'; window.deadArmed = true; ballTap(c.n); return 'Dead ball ' + c.n;
-    case 'snap': if (is8) return '9-ball only'; if (Object.values(m.cur.balls).some(v => v)) return 'Snap only counts on the break'; nineDo('snap'); return '9 on the snap';
+    case 'g8': { const sh = m.cur.shooter || m.cur.breaker; if ((c.bnr || c.code === 'break8' || c.code === 'break_scratch8') && !(sh === m.cur.breaker && !(m.cur.passes || m.cur.shots))) return 'Only on the break'; const win = c.code === 'pocketed8' || c.code === 'break8'; const winner = win ? sh : other(sh); closeModal(); finishGame8(winner, c.code, c.bnr ? { breakAndRun: true } : {}); return c.bnr ? 'Break and run: game won' : win ? (c.code === 'break8' ? '8 on the break: game won' : 'Made the 8: game won') : 'Game lost (' + REASON[c.code] + ')'; }
+    case 'ball': if (is8) return '8-ball: use the buttons'; if (c.n === 9) { ballTap(9); return nineFirst(m) ? '9 ball: 9 on the snap or break and run?' : '9 ball: tap Made legally'; } { const r = m.cur.balls[c.n]; if (r) return 'Ball ' + c.n + ' already marked'; ballTap(c.n); return c.n + ' ball in'; }
+    case 'dead': if (is8) return 'Dead balls are 9-ball only'; if (m.cur.balls[c.n]) return 'Ball ' + c.n + ' already marked'; window.deadArmed = true; ballTap(c.n); return c.n === 9 ? 'Spot the 9. Rack is not over' : 'Dead ball ' + c.n;
+    case 'snap': if (is8) return '9-ball only'; if (!nineFirst(m)) return 'Snap only counts on the break'; closeModal(); nineDo('snap'); return '9 on the snap';
+    case 'bnr': if (is8) return 'Say "game over", then "break and run"'; if (!nineFirst(m)) return 'Break and run only on the breaker\'s first turn'; closeModal(); nineDo('legal'); return 'Break and run';
     case 'scratch': act(isS ? 'shotover' : is8 ? 'end8' : 'end9'); return 'Scratch, turn passes';
     case 'safety': if (isS) return 'No safeties in Scotch'; act(is8 ? 'safe8' : 'safe9'); return 'Defensive shot';
     case 'end': act(isS ? 'shotover' : is8 ? 'end8' : 'end9'); return 'Turn over';
     case 'inning': return 'Say "end turn" instead; innings count automatically';
-    case 'timeout': if (isS) return 'No timeouts in Scotch'; act('to', m.cur.shooter || m.cur.breaker); return 'Timeout';
+    case 'timeout': if (isS) return 'No timeouts in Scotch'; { const sd = m.cur.shooter || m.cur.breaker; if (toLeft(m, sd) <= 0) return 'No timeouts left'; act('to', sd); return 'Timeout'; }
   }
 }
 let REC = null, recOn = false, recWant = false, recFails = 0;
