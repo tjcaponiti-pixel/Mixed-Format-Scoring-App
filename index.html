@@ -927,7 +927,7 @@ function viewMatch(n){
   const tot = is8 ? (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals8(m)) : (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals9(m));
   const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div><div class="muted">SL ${m[side].sl} · <span class="t-${side}">${esc(shortName(tName(n, side), 14))}</span></div>
      <div class="big">${pts[side]}<span class="muted" style="font-size:.4em"> / ${goal[side]}${is8 ? ' games' : ' pts'}</span></div>
-     ${isS ? '' : `<div class="muted">Timeouts left ${toLeft(m, side)}/${m.toLimit[side]} this ${is8 ? 'game' : 'rack'} · Def. shots ${tot.ds[side]}</div>`}</div>`;
+     ${isS ? '' : `<div class="muted">Timeouts left: ${toLeft(m, side)}/${m.toLimit[side]}</div><div class="muted">Defensive shots: ${tot.ds[side]}</div>`}</div>`;
   let html = `<div class="card"><div class="row"><strong class="grow">${ballIcon(is8)} ${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
     <div class="score2">${cell('home')}${cell('away')}</div>
     ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total innings ${tot.innings}</div>` : ''}</div>`;
