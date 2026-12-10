@@ -180,6 +180,10 @@ table.rackscore td:first-child{white-space:nowrap} table.rackscore td[colspan]{w
 .rackscore + .warn{margin:2px 0}
 .rack{--d:clamp(44px, min(19vw, calc((100svh - 465px) / 4.46)), 86px)}
 table.rackscore{box-sizing:border-box} table.rackscore tr:first-child td{font-size:.9em;white-space:nowrap}
+/* made balls: same light gray as dead balls (no X), team-color ring, "made" tag */
+.rball.home::after,.rball.away::after{display:none}
+.rball.home,.rball.away{background:radial-gradient(circle at 34% 28%,#ffffff88 0 8%,transparent 30%),radial-gradient(circle at 50% 50%,#d4d4d4 55%,#a9a9a9 100%)}
+table.rackscore tr:first-child td{font-size:.8em} table.rackscore tr:first-child td:first-child{white-space:normal}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -953,7 +957,7 @@ function finishGame8(w, reason, flags){
 function controls9(n, m, isS){
   const r = m.cur; const sh = r.shooter;
   const cap = !isS ? '' : '';
-  const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'dead' ? 'dead' : ''; /* made balls show only the team-color ring (Tom: names got cut off) */
+  const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'dead' ? 'dead' : v ? 'made' : ''; /* Tom 2026-12-10: made balls = same gray as dead + 'made' + team-color ring; dead = gray + X */
     const [x, y] = RACK_POS[b];
     return `<div class="rball bc${b} ${cls}" style="left:calc(50% + ${x} * var(--d) - var(--d) / 2);top:calc(${y} * var(--d) * .866)" onclick="ballTap(${b})"><b>${b}</b><small>${esc(own)}</small></div>`; };
   const need = isS && r.needsPick;
