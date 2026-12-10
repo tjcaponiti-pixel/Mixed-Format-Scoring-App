@@ -736,7 +736,8 @@ function controls8(n, m, isS){
     <div class="row"><button class="grow pri ${sh === 'home' ? 'home-btn' : 'away-btn'}" onclick="act('end8')">${esc(sideLbl(m, sh))}: turn is over</button></div>
     <div class="row" style="margin-top:8px"><button class="grow" onclick="act('safe8')">Defensive shot by ${esc(sideLbl(m, sh))} (counts it and ends the turn)</button></div>
     <div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${esc(sideLbl(m, 'home'))}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${esc(sideLbl(m, 'away'))}</button></div>`;
-  html += `<h3>Game over</h3><div class="row"><button class="grow home-btn pri" onclick="gameOver8('home')">${esc(sideLbl(m, 'home'))} wins</button><button class="grow away-btn pri" onclick="gameOver8('away')">${esc(sideLbl(m, 'away'))} wins</button></div></div>`;
+  html += `<div class="row" style="margin-top:12px"><button class="grow pri" onclick="gameOverShooter()">Game over</button></div>
+    <p class="muted" style="margin:4px 0 0">Asks how it ended for ${esc(sideLbl(m, sh))}, who shot last. Voice: say "game over".</p></div>`;
   return html;
 }
 function gameOver8(w){
@@ -746,7 +747,26 @@ function gameOver8(w){
     ${R('pocketed8', 'Pocketed the 8 legally')}${R('opp_scratch8', esc(sideLbl(m, o)) + ' scratched on the 8')}${R('early8', esc(sideLbl(m, o)) + ' pocketed the 8 early')}
     ${R('break8', '8 on the break (win)')}${isS ? '' : R('pocketed8', 'Break and run', true)}${R('forfeit', 'Forfeit or other')}<button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
+/* Game over, APA-app style: answered from the point of view of whoever shot last (the current shooter). */
+function gameOverShooter(){
+  const m = curMatch(); const c = m.cur; const sh = c.shooter || c.breaker, o = other(sh), isS = m.type === 'scotch';
+  const nm = esc(isS ? sideLbl(m, sh) : sideLbl(m, sh));
+  const onBreak = sh === c.breaker && !(c.passes || c.shots);
+  const W = (code, label, extra) => `<button class="${sh === 'home' ? 'home-btn' : 'away-btn'}" onclick="finishGame8('${sh}','${code}',${extra ? '{breakAndRun:true}' : '{}'})">${label}</button>`;
+  const L = (code, label) => `<button class="${o === 'home' ? 'home-btn' : 'away-btn'}" onclick="finishGame8('${o}','${code}',{})">${label}</button>`;
+  window.go8Open = true;
+  modal(`<h2>Game over: how did it end for <span style="color:var(--${sh})">${nm}</span>?</h2>
+    <h3>${nm} wins</h3>${W('pocketed8', 'Made the 8 legally')}${onBreak ? W('break8', '8 on the break') + (isS ? '' : W('pocketed8', 'Break and run (made the 8)', true)) : ''}
+    <h3>${nm} loses</h3>${L('opp_scratch8', 'Scratched on the 8')}${L('early8', 'Made the 8 early')}${L('wrong8', '8 in the wrong pocket')}${onBreak ? L('break_scratch8', '8 on the break, but scratched') : ''}
+    <button onclick="closeModal();window.go8Open=false;gameOver8Pick()">Something else (forfeit, etc.)</button>
+    <button class="ghost" onclick="closeModal();window.go8Open=false">Cancel</button>`);
+}
+function gameOver8Pick(){
+  const m = curMatch();
+  modal(`<h2>Who won the game?</h2><button class="home-btn" onclick="gameOver8('home')">${esc(sideLbl(m, 'home'))}</button><button class="away-btn" onclick="gameOver8('away')">${esc(sideLbl(m, 'away'))}</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
+}
 function finishGame8(w, reason, flags){
+  window.go8Open = false;
   const m = curMatch(); closeModal();
   if (m.type === 'scotch') endGameScotch(m, w, reason); else endGame8(m, w, reason, flags);
   afterAction();
@@ -828,7 +848,7 @@ function doUndo(){ const m = curMatch(); if (!m) return; if (!undo(m)) return to
 function deleteMatch(){ if (!confirm('Delete this match and start it over?')) return; const n = night(); n.matches[V.mi] = null; save(); go('night'); }
 
 /* ---------- history ---------- */
-const REASON = { pocketed8: 'Pocketed 8', opp_scratch8: 'Opp scratched on 8', early8: 'Opp 8 early', break8: '8 on break', forfeit: 'Forfeit/other' };
+const REASON = { pocketed8: 'Pocketed 8', opp_scratch8: 'Opp scratched on 8', early8: 'Opp 8 early', wrong8: 'Opp 8 wrong pocket', break8: '8 on break', break_scratch8: 'Opp scratched on 8 break', forfeit: 'Forfeit/other' };
 function history(n, m){
   let rows = '';
   if (m.format === '8ball') rows = m.games.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(sideLbl(m, g.winner))}</td><td>${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`).join('');
@@ -916,6 +936,13 @@ function parseVoice(raw){
   const t = ' ' + raw.toLowerCase().replace(/[.,!?]/g, '').replace(/-/g, ' ').replace(/\bball(s)?\b/g, 'ball').trim() + ' ';
   const has = re => re.test(t);
   if (has(/\b(undo|go back|take that back)\b/)) return { cmd: 'undo' };
+  if (has(/\b(game over|game is over|wins|won the game|won)\b/) && !has(/\bball\b/)) return { cmd: 'gameover' };
+  if (window.go8Open) { // answering the Game over question
+    if (has(/\bwrong pocket\b/)) return { cmd: 'g8', code: 'wrong8' };
+    if (has(/\bearly\b/)) return { cmd: 'g8', code: 'early8' };
+    if (has(/\b(scratch|scratched)\b/)) return { cmd: 'g8', code: 'opp_scratch8' };
+    if (has(/\b(made|make|in|legal|sunk|pocketed)\b/)) return { cmd: 'g8', code: 'pocketed8' };
+  }
   if (has(/\b(9|nine) on the snap\b|\bnine snap\b|\bon the snap\b/)) return { cmd: 'snap' };
   if (has(/\b(dead|deadball)\b/)) { const n = numFrom(t); return n ? { cmd: 'dead', n } : null; }
   if (has(/\b(scratch|foul)\b/)) return { cmd: 'scratch' };
@@ -931,6 +958,8 @@ function runVoice(c){
   const isS = m.type === 'scotch', is8 = m.format === '8ball';
   switch (c.cmd) {
     case 'undo': doUndo(); return 'Undone';
+    case 'gameover': if (!is8) return 'Game over is for 8-ball; in 9-ball say "9 ball in"'; gameOverShooter(); return 'Game over: how did it end?';
+    case 'g8': { const sh = m.cur.shooter || m.cur.breaker; const winner = c.code === 'pocketed8' ? sh : other(sh); closeModal(); finishGame8(winner, c.code, {}); return c.code === 'pocketed8' ? 'Made the 8: game won' : 'Game lost (' + REASON[c.code] + ')'; }
     case 'ball': if (is8) return '8-ball: use the buttons'; if (c.n === 9) { nineDo('legal'); return '9 ball in'; } { const r = m.cur.balls[c.n]; if (r) return 'Ball ' + c.n + ' already marked'; ballTap(c.n); return c.n + ' ball in'; }
     case 'dead': if (is8) return 'Dead balls are 9-ball only'; if (c.n === 9) return '9 cannot be dead'; window.deadArmed = true; ballTap(c.n); return 'Dead ball ' + c.n;
     case 'snap': if (is8) return '9-ball only'; if (Object.values(m.cur.balls).some(v => v)) return 'Snap only counts on the break'; nineDo('snap'); return '9 on the snap';
