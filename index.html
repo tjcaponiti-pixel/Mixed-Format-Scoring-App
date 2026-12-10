@@ -184,6 +184,8 @@ table.rackscore{box-sizing:border-box} table.rackscore tr:first-child td{font-si
 .rball.home::after,.rball.away::after{display:none}
 .rball.home,.rball.away{background:radial-gradient(circle at 34% 28%,#ffffff88 0 8%,transparent 30%),radial-gradient(circle at 50% 50%,#d4d4d4 55%,#a9a9a9 100%)}
 table.rackscore tr:first-child td{font-size:.8em} table.rackscore tr:first-child td:first-child{white-space:normal}
+/* "made"/"dead" tags must fit on small balls */
+.rball small{font-size:max(9px, calc(var(--d) * .2));padding:0 3px;max-width:96%;text-overflow:clip;line-height:1.25;letter-spacing:-.01em}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -972,7 +974,7 @@ function controls9(n, m, isS){
         : `<div class="rackchk">✓ ${done.length === 1 ? 'Rack 1 adds' : 'All ' + done.length + ' finished racks add'} up to 10 (${done.length * 10} points incl. dead)</div>`;
       return `<table class="rackscore"><tr><td class="muted" style="font-size:.72em;line-height:1.1">The 9 is worth 2 points</td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td><td class="n muted">Dead</td><td class="n muted">On table</td></tr>
         <tr><td class="muted">This rack</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${left}</td></tr>
-        <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b></td><td class="n"><b>${tot.away}</b></td><td class="n">${deadTot}</td><td></td></tr></table>${chk}`; })()}
+        <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b><span class="muted" style="font-size:.85em"> / ${m.target.home}</span></td><td class="n"><b>${tot.away}</b><span class="muted" style="font-size:.85em"> / ${m.target.away}</span></td><td class="n">${deadTot}</td><td></td></tr></table>${chk}`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="rackbtns">
     <div class="row">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri" onclick="act('end9')">Turn over</button><button class="grow" onclick="act('safe9')">Defensive shot</button>`}</div>
