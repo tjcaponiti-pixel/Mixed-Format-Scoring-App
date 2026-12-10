@@ -1026,10 +1026,13 @@ function deadMode(){ window.deadArmed = !window.deadArmed; render(); }
 function ballTap(b){
   const m = curMatch(); if (!m || m.status === 'done') return; const r = m.cur, isS = m.type === 'scotch';
   if (r.balls[b]) return fixBall(b);
-  if (window.deadArmed) { window.deadArmed = false; if (b === 9) return toast('The 9 cannot be a dead ball'); dead(m, b); return afterAction(); }
+  if (window.deadArmed) { window.deadArmed = false; if (b === 9) return nineSpot(m); dead(m, b); return afterAction(); }
   if (b === 9) return nineModal();
   const sd = m.cur.shooter; const res = isS ? pocketScotch(m, b) : pocket(m, b); if (!res.ok) return toast(res.why); if (clinch9(m, sd)) toast('Match point reached: balls left on the table marked dead'); afterAction();
 }
+/* Tom 2026-12-10: a 9 made on a foul is spotted: turn passes, rack goes on */
+function nineSpot(m){ const isS = m.type === 'scotch'; if (isS) { const res = nineBallScotch(m, false); if (res && res.ok === false) return toast(res.why); } else nineBall(m, m.cur.shooter, false); afterAction();
+  modal(`<h2>Spot the 9</h2><p>Put the 9 back on the spot. The rack is not over.</p><p>Now shooting: ${tl(m, m.cur.shooter)}</p><button class="pri" onclick="closeModal()">OK</button>`); }
 function nineModal(){ /* Tom 2026-12-10: the breaker's first turn (other balls may be marked already) -> 9 on the snap or break and run */
   const m = curMatch(), r = m.cur, isS = m.type === 'scotch';
   const first = isS ? !Object.values(r.balls).some(v => v) && r.shooter === r.breaker && r.shots === 0
@@ -1042,6 +1045,7 @@ function nineModal(){ /* Tom 2026-12-10: the breaker's first turn (other balls m
 function nineDo(kind){
   const m = curMatch(), isS = m.type === 'scotch'; closeModal();
   if (kind === 'snap') { if (isS) { const c = m.cur; c.credit = c.credit || {}; c.credit[9] = c.slot[c.shooter]; nineBallCore(m, c.shooter, false); m.racks[m.racks.length - 1] && (m.racks[m.racks.length - 1].flags.nineOnSnap = true); } else nineOnSnap(m); }
+  else if (kind === 'scratch') return nineSpot(m);
   else if (isS) { const res = nineBallScotch(m, kind === 'legal'); if (res && res.ok === false) return toast(res.why); }
   else nineBall(m, m.cur.shooter, kind === 'legal');
   afterAction();
