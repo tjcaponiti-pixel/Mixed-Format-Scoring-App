@@ -190,6 +190,9 @@ table.rackscore tr:first-child td{font-size:.8em} table.rackscore tr:first-child
 .rackbtns button.slim{font-size:.82em;padding:3px 6px}
 .rackbtns .row{flex-wrap:nowrap} .rackbtns .row button{flex:1 1 0;min-width:0}
 .rackbtns button.slim{font-size:.78em;padding:3px 4px;gap:0} .rackbtns button.slim .t-home,.rackbtns button.slim .t-away{padding:0 .2em}
+.rackbtns button.big1{min-height:46px;font-size:1.1em}
+.rackbtns button.mid{min-height:36px;padding:4px 6px;font-size:.92em}
+.rack{--d:clamp(44px, min(19vw, calc((100svh - 472px) / 4.46)), 86px)}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -978,14 +981,14 @@ function controls9(n, m, isS){
       const bad = done.filter(x => x.t.home + x.t.away + x.t.dead !== 10);
       const chk = !done.length ? '' : bad.length
         ? `<div class="warn">Check: ${bad.map(x => `rack ${x.n} adds up to ${x.t.home + x.t.away + x.t.dead}, not 10`).join('; ')}. Use Fix innings &amp; more or Undo.</div>`
-        : `<div class="rackchk">✓ ${done.length === 1 ? 'Rack 1 adds' : 'All ' + done.length + ' finished racks add'} up to 10 (${done.length * 10} points incl. dead)</div>`;
+        : `<div class="rackchk">✓ ${done.length === 1 ? 'Rack 1 adds' : 'All ' + done.length + ' finished racks add'} up to 10 (includes dead)</div>`;
       return `<table class="rackscore"><tr><td class="muted" style="font-size:.72em;line-height:1.1">The 9 is worth 2 points</td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td><td class="n muted">Dead</td><td class="n muted">On table</td></tr>
         <tr><td class="muted">This rack</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${left}</td></tr>
         <tr><td class="muted">Match total</td><td class="n"><b>${tot.home}</b><span class="muted" style="font-size:.85em"> / ${m.target.home}</span></td><td class="n"><b>${tot.away}</b><span class="muted" style="font-size:.85em"> / ${m.target.away}</span></td><td class="n">${deadTot}</td><td></td></tr></table>${chk}`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="rackbtns">
-    <div class="row">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri" onclick="act('end9')">Turn over</button><button class="grow" onclick="act('safe9')">Defensive shot</button>`}</div>
-    <div class="row"><button class="grow slim" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
+    <div class="row">${isS ? `<button class="grow pri big1" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri big1" onclick="act('end9')">Turn over</button>`}</div>
+    <div class="row">${isS ? '' : `<button class="grow mid" onclick="act('safe9')">Defensive shot</button>`}<button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')} left</span></button></div>`}
     </div>
     <p class="muted">Rack total is always 10 points: balls 1 to 8 are 1 each, the 9 is 2. Dead balls count toward the rack but go to nobody.</p></div>`;
