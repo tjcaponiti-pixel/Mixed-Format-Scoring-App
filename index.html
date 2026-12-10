@@ -1550,7 +1550,7 @@ function standingsHtml(){
     body = `<p class="muted">No standings yet. Teams are listed by team number until you paste the standings.</p>
       <table><tr><th>Team #</th><th>Team</th></tr>${all.map(t => `<tr><td>${esc(t.num || '')}</td><td>${teamSpan(t, esc(t.name))}</td></tr>`).join('')}</table>`;
   }
-  return `<h2>Standings</h2><div class="card">${body}<button class="grow" style="width:100%;margin-top:10px" onclick="go('standings')">Paste standings from APA</button></div>`;
+  return `<h2>Standings</h2><div class="card">${body}<button class="grow" style="width:100%;margin-top:10px" onclick="go('standings')">Update standings</button></div>`;
 }
 function viewStandingsImport(){
   return `<div class="row"><button class="ghost" onclick="go('home')">← Home</button></div>
