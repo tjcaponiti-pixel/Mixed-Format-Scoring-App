@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d2e"><title>Solids Right - Mixed Format Scorer</title><style>
 :root{
-  --felt:#2f6b4f; --felt-d:#3c7d5d; --felt-l:#3f8262; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
+  --felt:#1d4a36; --felt-d:#3c7d5d; --felt-l:#3f8262; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
   --chalk:#f4f1e6; --ink:#1b1b1b; --gold:#f4f1e6; --red:#c8483a; --blue:#4a8fd0; --mute:#a9c4b6;
   --home:#e3b341; --away:#7fb6e6; --home-ink:#111; --away-ink:#111; --home-txt:#e3b341; --away-txt:#7fb6e6; --home-bg:transparent; --away-bg:transparent; --home-pad:0; --away-pad:0;
 }
@@ -100,7 +100,7 @@ button.pri.away-btn{background:var(--away);border-color:#4f86b8;color:#0b2236}
 /* ===== Table look (Tom 2026-12-10): mid-green felt, dark wood rails with white diamond sights, ivory accent ===== */
 button.pri{background:#f4f1e6;color:#13261c;border-color:#cfc8ad}
 .card.done{border-color:#f4f1e6}
-.score2 > div{background:#285e45}
+.score2 > div{background:#173c2c}
 header.rail{padding-bottom:16px}
 header.rail::after,.dock::before{content:'';position:absolute;left:0;right:0;height:8px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:12.5% 8px;opacity:.9}
 header.rail::after{bottom:3px}
@@ -485,7 +485,7 @@ const MR_PLAYERS = [['21200512', 'Justin Brashear', 5, 5], ['21280044', 'Kimberl
    Teams 09-15 are "stripes": white background with the ball's color as the text. */
 const BALL_HEX = { 1: '#f2c200', 2: '#1f4fc4', 3: '#d0202e', 4: '#5b2c8f', 5: '#f07b16', 6: '#0b7a3e', 7: '#7d1d32', 8: '#111111' };
 const BALL_NAME = { 1: 'yellow', 2: 'blue', 3: 'red', 4: 'purple', 5: 'orange', 6: 'green', 7: 'maroon', 8: 'black' };
-const CARD_BG = '#2f6b4f'; /* the card color team names sit on: team text is adjusted to stay readable on it */
+const CARD_BG = '#1d4a36'; /* the card color team names sit on: team text is adjusted to stay readable on it */
 function defaultDB(){
   return {
     version: 2, updated: 0,
@@ -569,12 +569,11 @@ function teamBall(t){
   const n = parseInt(d.num || t.num || String(d.full || t.full || '').slice(-2), 10);
   return n >= 1 ? ((n - 1) % 15) + 1 : 0;
 }
-/* Tom 2026-12-10: team 08 shows in true black on the green cards (about 3:1 contrast; bold text). */
 function teamLook(t, on){
   const bgc = on || CARD_BG, b = teamBall(t);
   if (!b) return { txt: readable('#cccccc', bgc), bg: 'transparent', pad: '0', ring: 'transparent', fill: '#9aa7a0', ink: '#111111', ball: 0 };
   const hex = BALL_HEX[b > 8 ? b - 8 : b], stripe = b > 8;
-  return { txt: stripe ? readable(hex, '#ffffff') : (b === 8 && bgc === CARD_BG) ? '#111111' : readable(hex, bgc), bg: stripe ? '#ffffff' : 'transparent', pad: stripe ? '.3em' : '0', ring: stripe ? hex : 'transparent', fill: hex, ink: lum(hex) < 0.2 ? '#ffffff' : '#111111', ball: b };
+  return { txt: stripe ? readable(hex, '#ffffff') : readable(hex, bgc), bg: stripe ? '#ffffff' : 'transparent', pad: stripe ? '.3em' : '0', ring: stripe ? hex : 'transparent', fill: hex, ink: lum(hex) < 0.2 ? '#ffffff' : '#111111', ball: b };
 }
 const nightTeam = (n, side) => teamOfSide(n, side) === 'us' ? n.us : n.opp;
 /* Inline team-colored text: solid-ball teams = colored text; stripe teams = white tag with colored text */
