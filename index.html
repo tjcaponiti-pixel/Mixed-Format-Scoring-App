@@ -124,7 +124,6 @@ main > h2::after{content:'';flex:1;border-top:3px dotted #f4f1e6a0}
 .rball small:empty{display:none}
 .rball.home{border:6px solid var(--home);box-shadow:0 0 0 2px #0009,0 0 14px var(--home)} .rball.home small{background:var(--home);color:var(--home-ink)}
 .rball.away{border:6px solid var(--away);box-shadow:0 0 0 2px #0009,0 0 14px var(--away)} .rball.away small{background:var(--away);color:var(--away-ink)}
-.rball.dead{filter:grayscale(1);opacity:.45;text-decoration:line-through} .rball.dead small{background:#000a;color:#ddd}
 .rball:active{transform:scale(.95)}
 .bar .pts.home{color:var(--home-rail)} .bar .pts.away{color:var(--away-rail)}
 .rack{margin-bottom:calc(var(--d) * .7)}
@@ -137,9 +136,16 @@ button.fill-home .t-home,button.fill-away .t-away{box-shadow:none}
 .rball b{background:#fbfaf5;color:#111;border-radius:50%;width:1.45em;height:1.45em;display:flex;align-items:center;justify-content:center;font-size:1.25em}
 .rball small{background:#0008;color:#fff}
 .rball.home small{background:var(--home);color:var(--home-ink)} .rball.away small{background:var(--away);color:var(--away-ink)}
-.rball.dead small{background:#000a;color:#ddd}
 .rack::before,.rack::after{display:none}
 .rack{margin-top:10px;margin-bottom:12px}
+/* Tom 2026-12-10: made balls fade but keep their color, ring and the shooter's name; dead balls are plain light gray with a black X */
+.rball b,.rball small{position:relative;z-index:2}
+.rball.home::after,.rball.away::after{content:'';position:absolute;inset:0;border-radius:50%;background:#c9c9c9;opacity:.6;z-index:1}
+.rball.dead{background:radial-gradient(circle at 34% 28%,#ffffff88 0 8%,transparent 30%),radial-gradient(circle at 50% 50%,#d4d4d4 55%,#a9a9a9 100%);border:3px solid #0003;box-shadow:0 3px 6px #0008}
+.rball.dead small{background:#555;color:#fff}
+.rball.dead::after{content:'';position:absolute;inset:6%;z-index:3;pointer-events:none;background:linear-gradient(45deg,transparent calc(50% - 2px),#000 calc(50% - 2px),#000 calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(-45deg,transparent calc(50% - 2px),#000 calc(50% - 2px),#000 calc(50% + 2px),transparent calc(50% + 2px))}
+.rackscore{background:#0003;border:1px solid #f4f1e655;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.95em;line-height:1.7}
+.rackscore b{font-size:1.15em}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -911,6 +917,10 @@ function controls9(n, m, isS){
   let html = `<div class="card"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
     ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${tl(m, need)} below.</div>`
       : `<div style="margin-bottom:6px">Shooting: ${shooterHtml(m, sh, isS)} · tap a ball when it is pocketed</div>`}
+    ${(() => { const p = rackPoints(r), tot = points9(m), left = 10 - p.home - p.away - p.dead;
+      return `<div class="rackscore"><div><span class="muted">This rack</span> ${tl(m, 'home')} <b>${p.home}</b> · ${tl(m, 'away')} <b>${p.away}</b></div>
+        <div class="muted">${p.dead ? `Dead <b>${p.dead}</b> · ` : ''}Still on the table <b>${left}</b> of 10</div>
+        <div><span class="muted">Match total</span> ${tl(m, 'home')} <b>${tot.home}</b> · ${tl(m, 'away')} <b>${tot.away}</b></div></div>`; })()}
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="muted" style="text-align:center;font-size:.8em">The 9 is worth 2 points</div>
     <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
