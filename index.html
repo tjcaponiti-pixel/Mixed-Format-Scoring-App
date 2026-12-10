@@ -186,6 +186,10 @@ table.rackscore{box-sizing:border-box} table.rackscore tr:first-child td{font-si
 table.rackscore tr:first-child td{font-size:.8em} table.rackscore tr:first-child td:first-child{white-space:normal}
 /* "made"/"dead" tags must fit on small balls */
 .rball small{font-size:max(9px, calc(var(--d) * .2));padding:0 3px;max-width:96%;text-overflow:clip;line-height:1.25;letter-spacing:-.01em}
+.toleft{font-size:.8em;opacity:.85;white-space:nowrap}
+.rackbtns button.slim{font-size:.82em;padding:3px 6px}
+.rackbtns .row{flex-wrap:nowrap} .rackbtns .row button{flex:1 1 0;min-width:0}
+.rackbtns button.slim{font-size:.78em;padding:3px 4px;gap:0} .rackbtns button.slim .t-home,.rackbtns button.slim .t-away{padding:0 .2em}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -311,8 +315,11 @@ function endTurn8(m){ pushUndo(m); turnOver8(m); }
 function safety8(m){ pushUndo(m); if (!m.cur.shooter) m.cur.shooter = m.cur.breaker; m.cur.ds[m.cur.shooter]++; turnOver8(m); }
 function addInning8(m){ pushUndo(m); m.cur.innings++; }
 function addDS(m, side){ pushUndo(m); (m.cur.ds || m.cur.dsByPlayer || (m.cur.ds = {home:0,away:0}))[side]++; }
+// Tom 2026-12-10: the limit is per rack / game (SL 3 and below: 2, SL 4+: 1), not per match
+function toUsedNow(m, side){ const g = (m.games || m.racks || []).length; return (m.toLog || []).filter(t => t.side === side && t.g === g).length; }
+function toLeft(m, side){ return Math.max(0, m.toLimit[side] - toUsedNow(m, side)); }
 function useTimeout(m, side){
-  if (m.to[side] >= m.toLimit[side]) return false;
+  if (toLeft(m, side) <= 0) return false;
   pushUndo(m); m.to[side]++;
   (m.toLog = m.toLog || []).push({ side, g: (m.games || m.racks || []).length }); // which game/rack it was used in, for the scoresheet
   return true;
@@ -896,7 +903,7 @@ function viewMatch(n){
   const tot = is8 ? (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals8(m)) : (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals9(m));
   const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div><div class="muted">SL ${m[side].sl} · <span class="t-${side}">${esc(shortName(tName(n, side), 14))}</span></div>
      <div class="big">${pts[side]}<span class="muted" style="font-size:.4em"> / ${goal[side]}${is8 ? ' games' : ' pts'}</span></div>
-     ${isS ? '' : `<div class="muted">Timeouts left ${m.toLimit[side] - m.to[side]} · Def. shots ${tot.ds[side]}</div>`}</div>`;
+     ${isS ? '' : `<div class="muted">Timeouts left ${toLeft(m, side)} of ${m.toLimit[side]} this ${is8 ? 'game' : 'rack'} · Def. shots ${tot.ds[side]}</div>`}</div>`;
   let html = `<div class="card"><div class="row"><strong class="grow">${ballIcon(is8)} ${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
     <div class="score2">${cell('home')}${cell('away')}</div>
     ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total innings ${tot.innings}</div>` : ''}</div>`;
@@ -918,7 +925,7 @@ function controls8(n, m, isS){
   if (!isS) html += `<div style="margin-bottom:8px">Shooting: ${shooterHtml(m, sh, false)} · tap when the turn ends</div>
     <div class="row"><button class="grow fill-${sh}" onclick="act('end8')">${tl(m, sh)}: turn is over</button></div>
     <div class="row" style="margin-top:8px"><button class="grow" onclick="act('safe8')">Defensive shot by ${tl(m, sh)} (counts it and ends the turn)</button></div>
-    <div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`;
+    <div class="row" style="margin-top:8px"><button class="grow home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')} left</span></button><button class="grow away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')} left</span></button></div>`;
   html += `<div class="row" style="margin-top:12px"><button class="grow pri" onclick="gameOverShooter()">Game over</button></div>
     <p class="muted" style="margin:4px 0 0">Asks how it ended for ${tl(m, sh)}, who shot last. Voice: say "game over".</p></div>`;
   return html;
@@ -979,7 +986,7 @@ function controls9(n, m, isS){
     <div class="rackbtns">
     <div class="row">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over</button>` : `<button class="grow pri" onclick="act('end9')">Turn over</button><button class="grow" onclick="act('safe9')">Defensive shot</button>`}</div>
     <div class="row"><button class="grow slim" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
-    ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow slim away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`}
+    ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')} left</span></button></div>`}
     </div>
     <p class="muted">Rack total is always 10 points: balls 1 to 8 are 1 each, the 9 is 2. Dead balls count toward the rack but go to nobody.</p></div>`;
   return html;
@@ -1112,7 +1119,7 @@ function viewFix(n){
   return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button><button class="ghost" onclick="go('match',{mi:${V.mi}})">Open match</button></div>
   <div class="card"><h2>Fix: ${kindLabel(V.mi)}</h2><p class="muted"><span class="t-home">${esc(pName(m.home.players[0]))}</span> (home) v <span class="t-away">${esc(pName(m.away.players[0]))}</span> (away). Use − and + to correct a number. Each change can be undone with the Undo button on the match screen.</p>
   <table><tr><th></th><th class="n">Innings</th><th class="n">Def. shots<br>${tl(m, 'home')}</th><th class="n">Def. shots<br>${tl(m, 'away')}</th></tr>${rows}</table>
-  <h3>Timeouts used</h3><div class="row"><div class="grow">${tl(m, 'home')} ${step('m', 0, 'to', 'home', m.to.home)} <span class="muted">of ${m.toLimit.home}</span></div><div class="grow">${tl(m, 'away')} ${step('m', 0, 'to', 'away', m.to.away)} <span class="muted">of ${m.toLimit.away}</span></div></div>
+  <h3>Timeouts used</h3><div class="row"><div class="grow">${tl(m, 'home')} ${step('m', 0, 'to', 'home', m.to.home)} <span class="muted">in the match (${m.toLimit.home} per ${m.format === '8ball' ? 'game' : 'rack'})</span></div><div class="grow">${tl(m, 'away')} ${step('m', 0, 'to', 'away', m.to.away)} <span class="muted">in the match (${m.toLimit.away} per ${m.format === '8ball' ? 'game' : 'rack'})</span></div></div>
   <p class="muted">Need to change who won a ${is8 ? 'game' : 'rack'} or the ball credits? Open the match and use Undo to step back to that point.</p></div>`;
 }
 function fixAdj(which, idx, field, side, d){
@@ -1120,7 +1127,7 @@ function fixAdj(which, idx, field, side, d){
   const t = which === 'cur' ? m.cur : which === 'm' ? m : (m.games || m.racks)[idx];
   if (field === 'innings') t.innings = Math.max(0, t.innings + d);
   else if (field === 'ds') t.ds[side] = Math.max(0, t.ds[side] + d);
-  else if (field === 'to') m.to[side] = Math.max(0, Math.min(m.toLimit[side], m.to[side] + d));
+  else if (field === 'to') m.to[side] = Math.max(0, m.to[side] + d);
   save(); render();
 }
 
