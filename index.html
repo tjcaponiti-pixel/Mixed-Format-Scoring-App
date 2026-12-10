@@ -214,6 +214,7 @@ header.rail::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:/
 .rackbtns button.mid,.rackbtns button.slim{white-space:normal;line-height:1.15;font-size:.84em;padding:3px 4px}
 .rackbtns button.mid:first-child{flex:1 1 0}
 .rack{--d:clamp(44px, min(19vw, calc((100svh - 506px) / 4.46)), 86px)}
+.rackbtns .toleft{display:block}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -954,8 +955,8 @@ function controls8(n, m, isS){ /* Tom 2026-12-10: same layout as the 9-ball scre
       ${isS ? '' : `<tr><td class="muted">Def. shots (match)</td><td class="n">${tot.ds.home}</td><td class="n">${tot.ds.away}</td></tr>`}</table>
     <div class="rackbtns">`;
   if (!isS) html += `<div class="row"><button class="grow big1 fill-${sh}" onclick="act('end8')">${tl(m, sh)}: turn is over</button></div>
-    <div class="row"><button class="grow mid" onclick="act('safe8')">Defensive shot by ${tl(m, sh)}</button><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>
-    <div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')}/${m.toLimit.home} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')}/${m.toLimit.away} left</span></button></div>`;
+    <div class="row"><button class="grow mid" onclick="act('safe8')">Defensive shot by ${tl(m, sh)}</button><button class="grow mid ${sh}-btn" ${toLeft(m, sh) <= 0 ? 'disabled' : ''} onclick="act('to','${sh}')">Timeout by ${tl(m, sh)} <span class="toleft">${toLeft(m, sh)}/${m.toLimit[sh]} left</span></button></div>
+    <div class="row"><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>`;
   else html += `<div class="row"><button class="grow pri big1" onclick="act('shotover')">Shot over</button></div><div class="row"><button class="grow mid" onclick="gameOverShooter()">Game over</button></div>`;
   html += `</div></div>`;
   return html;
@@ -1015,8 +1016,8 @@ function controls9(n, m, isS){
     <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="rackbtns">
     <div class="row">${isS ? `<button class="grow pri big1" onclick="act('shotover')">Shot over</button>` : `<button class="grow big1 fill-${sh}" onclick="act('end9')">${tl(m, sh)}: turn is over</button>`}</div>
-    <div class="row">${isS ? '' : `<button class="grow mid" onclick="act('safe9')">Defensive shot by ${tl(m, sh)}</button>`}<button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
-    ${isS ? '' : `<div class="row"><button class="grow slim home-btn" ${toLeft(m, 'home') <= 0 ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')} <span class="toleft">${toLeft(m, 'home')}/${m.toLimit.home} left</span></button><button class="grow slim away-btn" ${toLeft(m, 'away') <= 0 ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')} <span class="toleft">${toLeft(m, 'away')}/${m.toLimit.away} left</span></button></div>`}
+    ${isS ? '' : `<div class="row"><button class="grow mid" onclick="act('safe9')">Defensive shot by ${tl(m, sh)}</button><button class="grow mid ${sh}-btn" ${toLeft(m, sh) <= 0 ? 'disabled' : ''} onclick="act('to','${sh}')">Timeout by ${tl(m, sh)} <span class="toleft">${toLeft(m, sh)}/${m.toLimit[sh]} left</span></button></div>`}
+    <div class="row"><button class="grow mid" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     </div></div>`;
   return html;
 }
