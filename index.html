@@ -193,6 +193,8 @@ table.rackscore tr:first-child td{font-size:.8em} table.rackscore tr:first-child
 .rackbtns button.big1{min-height:46px;font-size:1.1em}
 .rackbtns button.mid{min-height:36px;padding:4px 6px;font-size:.92em}
 .rack{--d:clamp(44px, min(19vw, calc((100svh - 472px) / 4.46)), 86px)}
+table.rbr th,table.rbr td{padding:5px 3px}
+table.rbr{font-size:.85em} table.rbr th{font-size:.9em} table.rbr .t-home,table.rbr .t-away{padding:0 .2em}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -1055,13 +1057,21 @@ function deleteMatch(){ if (!confirm('Delete this match and start it over?')) re
 /* ---------- history ---------- */
 const REASON = { pocketed8: 'Pocketed 8', opp_scratch8: 'Opp scratched on 8', early8: 'Opp 8 early', wrong8: 'Opp 8 wrong pocket', break8: '8 on break', break_scratch8: 'Opp scratched on 8 break', forfeit: 'Forfeit/other' };
 function history(n, m){
-  let rows = '';
-  if (m.format === '8ball') rows = m.games.map((g, i) => `<tr><td>${i + 1}</td><td>${tl(m, g.winner)}</td><td>${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`).join('');
-  else rows = m.racks.map((r, i) => { const p = rackPoints(r); return `<tr><td>${i + 1}</td><td>${tl(m, r.winner)}</td><td>${p.home}–${p.away}${p.dead ? ' (dead ' + p.dead + ')' : ''}${r.flags.breakAndRun ? ' · B&R' : ''}${r.flags.nineOnSnap ? ' · 9 on snap' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${r.innings}</td><td class="n">${r.ds.home}–${r.ds.away}</td>`}</tr>`; }).join('');
-  if (!rows) return '';
-  return `<div class="card"><h3>History</h3><table><tr><th>#</th><th>Won by</th><th>Detail</th>${m.type === 'scotch' ? '' : '<th class="n">Inn.</th><th class="n">Def. shots (home–away)</th>'}</tr>${rows}</table></div>`;
+  const S = m.type === 'scotch';
+  if (m.format === '8ball') {
+    if (!m.games.length) return '';
+    const run = { home: 0, away: 0 };
+    const rows = m.games.map((g, i) => { run[g.winner]++; return `<tr><td>${i + 1}</td><td>${tl(m, g.winner)}<br><span class="muted" style="font-size:.8em">${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</span></td><td class="n">${run.home}–${run.away}</td>${S ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`; }).join('');
+    return `<div class="card"><h3>Game by game</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">Each finished game and the games-won score after it (${esc(sideLbl(m, 'home'))}–${esc(sideLbl(m, 'away'))}), to check with the other team. DS = defensive shots.</p>
+      <table class="rbr"><tr><th>Game</th><th>Won by</th><th class="n">Score</th>${S ? '' : '<th class="n">Inn.</th><th class="n">DS</th>'}</tr>${rows}</table></div>`;
+  }
+  if (!m.racks.length) return '';
+  const run = { home: 0, away: 0 };
+  const rows = m.racks.map((r, i) => { const p = rackPoints(r); run.home += p.home; run.away += p.away; const ok = p.home + p.away + p.dead === 10;
+    return `<tr><td>${i + 1}${r.flags.breakAndRun ? ' <span class="muted" style="font-size:.75em">B&amp;R</span>' : ''}${r.flags.nineOnSnap ? ' <span class="muted" style="font-size:.75em">9 snap</span>' : ''}</td><td class="n"><b>${p.home}</b></td><td class="n"><b>${p.away}</b></td><td class="n">${p.dead}</td><td class="n">${ok ? '✓ 10' : `<span style="color:#ff8a80">${p.home + p.away + p.dead}</span>`}</td><td class="n">${run.home}–${run.away}</td>${S ? '' : `<td class="n">${r.innings}</td>`}</tr>`; }).join('');
+  return `<div class="card"><h3>Rack by rack</h3><p class="muted" style="margin:0 0 4px;font-size:.8em">Points per finished rack, dead balls, the rack total (always 10) and the match score after each rack, to check the math with the other team.</p>
+    <table class="rbr"><tr><th>Rack</th><th class="n">${tl(m, 'home')}</th><th class="n">${tl(m, 'away')}</th><th class="n">Dead</th><th class="n">Total</th><th class="n">Score</th>${S ? '' : '<th class="n">Inn.</th>'}</tr>${rows}</table></div>`;
 }
-
 /* ---------- summary / submit ---------- */
 function resultText(n){
   const s = nightScore(n); const us = n.weAre === 'home' ? s.home : s.away, op = n.weAre === 'home' ? s.away : s.home;
