@@ -2,7 +2,7 @@
 :root{
   --felt:#0f4d36; --felt-d:#0a3a29; --felt-l:#1a6a4a; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
   --chalk:#f4f1e6; --ink:#1b1b1b; --gold:#e3b341; --red:#c8483a; --blue:#4a8fd0; --mute:#a9c4b6;
-  --home:#e3b341; --away:#7fb6e6;
+  --home:#e3b341; --away:#7fb6e6; --home-ink:#111; --away-ink:#111; --home-txt:#e3b341; --away-txt:#7fb6e6; --home-bg:transparent; --away-bg:transparent; --home-pad:0; --away-pad:0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--felt-d);color:var(--chalk);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -12,7 +12,7 @@ header.rail{position:sticky;top:0;z-index:20;background:linear-gradient(var(--wo
 .bar .t{flex:1;min-width:0}
 .bar .team{font-weight:700;font-size:.8em;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .pts{font-weight:800;font-size:1.7em;letter-spacing:.02em;min-width:2.2ch;text-align:center}
-.bar .home{color:var(--home)} .bar .away{color:var(--away)}
+.bar .pts.home{color:var(--home-txt)} .bar .pts.away{color:var(--away-txt)}
 .bar .mid{font-size:.75em;opacity:.8;text-align:center}
 .nav{display:flex;gap:8px;margin-top:6px}
 main{padding:12px;max-width:760px;margin:0 auto}
@@ -28,7 +28,15 @@ button.dng{background:var(--red);border-color:#8f2f25}
 button.ghost{background:transparent;border-color:var(--mute)}
 button.sm{min-height:38px;padding:6px 10px;font-size:.9em}
 button:disabled{opacity:.4}
-button.home-btn{border-color:var(--home)} button.away-btn{border-color:var(--away)}
+button.home-btn{border-color:var(--home);border-width:2px} button.away-btn{border-color:var(--away);border-width:2px}
+button.fill-home{background:var(--home);color:var(--home-ink);border-color:var(--home);font-weight:700} button.fill-away{background:var(--away);color:var(--away-ink);border-color:var(--away);font-weight:700}
+/* team names: always the team's own color. Dark team colors (like our maroon) show as a colored chip so they stay readable on the green felt */
+.t-home{color:var(--home-txt);background:var(--home-bg);padding:0 var(--home-pad);border-radius:6px;font-weight:700}
+.t-away{color:var(--away-txt);background:var(--away-bg);padding:0 var(--away-pad);border-radius:6px;font-weight:700}
+.tc{font-weight:700;border-radius:6px}
+fill-home .t-home,button.fill-home .t-home,button.fill-away .t-away{color:inherit;background:transparent;padding:0}
+.shooter-name{text-transform:uppercase;font-size:1.2em}
+h3.neutral{color:var(--chalk)}
 input,select,textarea{font:inherit;color:var(--ink);background:#fbf9f0;border:1px solid #bbb;border-radius:8px;padding:10px;min-height:44px;width:100%}
 label{display:block;font-size:.8em;color:var(--mute);margin:8px 0 3px}
 .muted{color:var(--mute);font-size:.85em}
@@ -41,13 +49,13 @@ td.n,th.n{text-align:center}
 .ball{aspect-ratio:1.5;border-radius:14px;font-weight:800;font-size:1.5em;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #0006;color:#111}
 .ball small{font-size:.38em;font-weight:600}
 .ball.n{background:#e9e4cf}
-.ball.home{background:var(--home)} .ball.away{background:var(--away)}
+.ball.home{background:var(--home);color:var(--home-ink)} .ball.away{background:var(--away);color:var(--away-ink)}
 .ball.dead{background:#555;color:#bbb;text-decoration:line-through}
 .ball.nine{outline:3px solid var(--gold)}
 .big{font-size:2.2em;font-weight:800}
 .score2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
 .score2 > div{background:var(--felt-d);border-radius:12px;padding:10px;border:2px solid transparent}
-.score2 .shoot{border-color:var(--gold)}
+.score2 .shoot-home{border-color:var(--home)} .score2 .shoot-away{border-color:var(--away)}
 .score2 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(var(--wood),var(--wood-d));border-top:3px solid var(--wood-d);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px}
 .dock button{flex:1}
@@ -430,6 +438,10 @@ const SEED_SCHED = [['2026-12-03','11508',true,"Bender's"],['2026-12-17','11501'
 /* Midnight Riders roster from Tom's APA pastes 2026-12-10: 8-ball SLs from the 11404 page, 9-ball SLs from the 11504 page. */
 const MR_PLAYERS = [['21200512', 'Justin Brashear', 5, 5], ['21280044', 'Kimberly Bambarger', 3, 3], ['21280053', 'Rachel Buckley', 3, 3],
   ['21280046', 'Colin Moynihan', 4, 3], ['21279790', 'Brian Leonard', 5, 5], ['21280136', 'Kurt Gray', 5, 5]].map(([num, name, sl8, sl9]) => ({ num, name, sl8, sl9 }));
+/* team colors (Tom 2026-12-10): ours = 7-ball maroon; opponents assigned */
+const US_COLOR = '#7d1d32';
+const TEAM_COLOR = { '11508': '#6fa8ff', '11501': '#ff9a3c', '11505': '#b99cff', '11509': '#ff8fc7', '11503': '#d8b48a', '11507': '#4fd6e8', '11506': '#f2f2f2', '11510': '#ff8a75', '11504': '#9fb4c8' };
+const SPARE_COLORS = ['#c6e85a', '#ffd1a1', '#a1e3ff', '#e0a1ff', '#ffb3b3', '#b3ffd9', '#d9d9a1'];
 function defaultDB(){
   return {
     version: 2, updated: 0,
@@ -450,6 +462,8 @@ const FINALS_2026 = { week: 'Finals', label: 'Division Finals', date: '2026-12-1
   if (!DB.schedule.some(r => r.date === FINALS_2026.date && r.opp === FINALS_2026.opp)) DB.schedule.push(Object.assign({}, FINALS_2026));
   const tom = DB.us.players.find(p => p.num === '21212317'); if (tom && tom.sl8 === 3 && !DB.tomSl8Fix) { tom.sl8 = 4; } DB.tomSl8Fix = true; // APA 8-ball page shows SL 4
   if (!DB.us.sheetNum) DB.us.sheetNum = '114/115 02';
+  if (!DB.us.color) DB.us.color = US_COLOR;
+  let spare = 0; DB.teams.forEach(t => { if (!t.color) t.color = TEAM_COLOR[t.full] || SPARE_COLORS[spare++ % SPARE_COLORS.length]; });
   DB.schedule.forEach(r => { if (r.label === 'Division finals') r.label = 'Division Finals'; });
 })();
 function save(){
@@ -482,6 +496,31 @@ function nightScore(n){
 function nightLabel(n){ const w = String(n.week || '').trim(); return n.label || (w === 'Finals' ? 'Division Finals' : /^\d+$/.test(w) ? 'Week ' + w : w); }
 const printNum = num => String(num || '').slice(-5);
 
+
+/* ---------- team colors (Tom 2026-12-10: every team gets its own color wherever it appears; ours = 7-ball maroon; others assigned) ---------- */
+function lum(hex){ const h = String(hex || '#cccccc').replace('#', ''); const f = c => { c = parseInt(c, 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(h.slice(0, 2)) + 0.7152 * f(h.slice(2, 4)) + 0.0722 * f(h.slice(4, 6)); }
+const isDarkColor = c => lum(c) < 0.12;
+function teamColorOf(t){
+  if (!t) return '#cccccc'; if (t.color) return t.color;
+  if (t === DB.us || (DB.us && (t.name === DB.us.name))) return DB.us.color || US_COLOR;
+  const d = DB.teams.find(x => (t.full && x.full === t.full) || x.name === t.name); if (d && d.color) return d.color;
+  return TEAM_COLOR[t.full] || '#cccccc';
+}
+const nightTeam = (n, side) => teamOfSide(n, side) === 'us' ? n.us : n.opp;
+const sideColor = (n, side) => teamColorOf(nightTeam(n, side));
+/* Inline team-colored text for places outside a match night (home screen, rosters) */
+function teamSpan(color, html){ const dark = isDarkColor(color); return `<span class="tc" style="${dark ? `background:${color};color:#fff;padding:0 .25em` : `color:${color}`}">${html}</span>`; }
+function applyTeamVars(n){
+  const r = document.documentElement.style;
+  ['home', 'away'].forEach(side => {
+    const c = n ? sideColor(n, side) : (side === 'home' ? (DB.us.color || US_COLOR) : '#cccccc'); const dark = isDarkColor(c);
+    r.setProperty('--' + side, c); r.setProperty('--' + side + '-ink', dark ? '#ffffff' : '#111111');
+    r.setProperty('--' + side + '-txt', dark ? '#ffffff' : c); r.setProperty('--' + side + '-bg', dark ? c : 'transparent'); r.setProperty('--' + side + '-pad', dark ? '.25em' : '0');
+  });
+}
+/* team-colored names inside a night: tn = team name, tl = player label (from app2) */
+const tn = (n, side) => `<span class="t-${side}">${esc(tName(n, side))}</span>`;
+const tnum = (n, side) => `<span class="t-${side}">${esc(tNum(n, side))}</span>`;
 /* ---------- render shell ---------- */
 function render(){
   document.documentElement.style.setProperty('--fs', DB.settings.fontScale || 1);
@@ -490,12 +529,12 @@ function render(){
   if ((V.name === 'night' || V.name === 'match' || V.name === 'lineup' || V.name === 'summary' || V.name === 'fix') && n) {
     const s = nightScore(n);
     head = `<header class="rail"><div class="bar">
-      <div class="t"><div class="team home">${esc(tNum(n, 'home'))} ${esc(shortName(tName(n, 'home'), 20))}</div></div>
+      <div class="t"><div class="team"><span class="t-home">${esc(tNum(n, 'home'))} ${esc(shortName(tName(n, 'home'), 20))}</span></div></div>
       <div class="pts home">${s.home}</div><div class="mid">${s.done}/5<br>done</div><div class="pts away">${s.away}</div>
-      <div class="t" style="text-align:right"><div class="team away">${esc(tNum(n, 'away'))} ${esc(shortName(tName(n, 'away'), 20))}</div></div></div>
+      <div class="t" style="text-align:right"><div class="team"><span class="t-away">${esc(tNum(n, 'away'))} ${esc(shortName(tName(n, 'away'), 20))}</span></div></div></div>
       <div class="nav"><button class="sm ghost" onclick="go('night')">All matches</button><button class="sm ghost" onclick="go('home')">Home</button></div></header>`;
   } else {
-    head = `<header class="rail"><div class="bar"><div class="t"><strong>Mixed Format Scorer</strong><div class="muted" style="color:#f4f1e6aa">${esc(DB.us.name)} (${esc(DB.us.num)})</div></div></div></header>`;
+    head = `<header class="rail"><div class="bar"><div class="t"><strong>Mixed Format Scorer</strong><div style="font-size:.85em;margin-top:2px">${teamSpan(DB.us.color || US_COLOR, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')')}</div></div></div></header>`;
   }
   switch (V.name) {
     case 'home': body = viewHome(); break;
@@ -510,6 +549,7 @@ function render(){
     case 'settings': body = viewSettings(); break;
     default: body = viewHome();
   }
+  applyTeamVars(V.nightId && night() && ['night', 'match', 'lineup', 'summary', 'fix'].includes(V.name) ? night() : null);
   $('#app').innerHTML = head + '<main>' + body + '</main>' + (window.dockHtml ? window.dockHtml() : '');
   if (window.afterRender) window.afterRender();
 }
@@ -520,7 +560,7 @@ function viewHome(){
   const past = DB.nights.filter(n => n.status === 'final').sort((a, b) => b.date.localeCompare(a.date));
   const card = n => { const s = nightScore(n); const us = n.weAre === 'home' ? s.home : s.away, op = n.weAre === 'home' ? s.away : s.home;
     return `<div class="card ${n.status === 'final' ? 'done' : ''}"><div class="row"><div class="grow"><strong>${esc(nightLabel(n) || 'Week ?')} · ${esc(n.date)}</strong><br>
-      vs ${esc(n.opp.num)} ${esc(n.opp.name)}<br><span class="muted">${s.done}/5 matches · us ${us} – ${op}</span></div>
+      vs ${teamSpan(teamColorOf(n.opp), esc(n.opp.num) + ' ' + esc(n.opp.name))}<br><span class="muted">${s.done}/5 matches · us ${us} – ${op}</span></div>
       <button class="pri" onclick="V.nightId='${n.id}';go('night')">Open</button></div></div>`; };
   return `<div class="row"><button class="pri grow" onclick="go('setup')">Start new match night</button></div>
     <h2>Season schedule</h2>${schedHtml()}
@@ -532,7 +572,7 @@ function viewHome(){
 function schedHtml(){
   const sc = DB.schedule || [];
   return sc.map((r, i) => [r, i]).sort((a, b) => a[0].date.localeCompare(b[0].date)).map(([r, i]) => { const t = DB.teams.find(t => t.full === r.opp); const played = DB.nights.find(n => n.schedIdx === i);
-    return `<div class="card ${played ? 'done' : ''}"><div class="row"><div class="grow"><strong>${r.label ? esc(r.label) : r.test ? 'Playoff (test)' : 'Wk ' + esc(r.week)} · ${esc(r.date)}</strong><br>${r.home ? 'Home' : 'Away'} vs ${esc(r.opp.slice(-2))} ${esc(t ? t.name : r.opp)}<br><span class="muted">${esc(r.venue)} · 7:00 PM</span></div>
+    return `<div class="card ${played ? 'done' : ''}"><div class="row"><div class="grow"><strong>${r.label ? esc(r.label) : r.test ? 'Playoff (test)' : 'Wk ' + esc(r.week)} · ${esc(r.date)}</strong><br>${r.home ? 'Home' : 'Away'} vs ${teamSpan(teamColorOf(t || { full: r.opp }), esc(r.opp.slice(-2)) + ' ' + esc(t ? t.name : r.opp))}<br><span class="muted">${esc(r.venue)} · 7:00 PM</span></div>
     <button class="${played ? '' : 'pri'}" onclick="${played ? `V.nightId='${played.id}';go('night')` : `startFromSched(${i})`}">${played ? 'Open' : 'Start'}</button>${r.test || r.label ? `<button class="sm dng" onclick="rmSched(${i})">Remove</button>` : ''}</div></div>`; }).join('') || '<p class="muted">No schedule loaded.</p>';
 }
 function rmSched(i){ if (!confirm('Remove this playoff match from the schedule? Any night already started from it stays under Past/In progress.')) return; DB.schedule.splice(i, 1); DB.nights.forEach(n => { if (n.schedIdx === i) n.schedIdx = -1; else if (n.schedIdx > i) n.schedIdx--; }); save(); render(); }
@@ -555,13 +595,15 @@ function playerRows(list, prefix){
 function viewTeams(){
   return `<div class="row"><button class="ghost" onclick="go('home')">← Back</button></div>
     <div class="row"><button class="pri grow" onclick="go('import')">Paste from APA (update rosters &amp; skill levels)</button></div>
-    <div class="card"><h2>${esc(DB.us.name)} (${esc(DB.us.num)})</h2>
+    <div class="card"><h2>${teamSpan(DB.us.color || US_COLOR, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')')}</h2>
+      <label>Team color</label><input type="color" value="${DB.us.color || US_COLOR}" style="width:80px;padding:2px" onchange="DB.us.color=this.value;save();render()">
       <label>Team name</label><input value="${esc(DB.us.name)}" onchange="DB.us.name=this.value;save()">
       <label>Team number (2 digits)</label><input value="${esc(DB.us.num)}" onchange="DB.us.num=this.value;save()">
       ${playerRows(DB.us.players, 'DB.us.players')}
       <button class="sm" onclick="DB.us.players.push({num:'',name:'New player',sl8:3,sl9:3});save();render()">+ Add player</button>
       <p class="muted">Skill levels are 1 to 9. Edits here apply to future match nights. Edits made during a night only change that night.</p></div>
-    ${DB.teams.map((t, ti) => `<div class="card"><h2>${esc(t.num)} ${esc(t.name)}${t.full ? ' · ' + esc(t.full) : ''}</h2>
+    ${DB.teams.map((t, ti) => `<div class="card"><h2>${teamSpan(teamColorOf(t), esc(t.num) + ' ' + esc(t.name))}${t.full ? ' · ' + esc(t.full) : ''}</h2>
+      <label>Team color</label><input type="color" value="${teamColorOf(t)}" style="width:80px;padding:2px" onchange="DB.teams[${ti}].color=this.value;save();render()">
       <div class="row"><div class="grow"><label>Team name</label><input value="${esc(t.name)}" onchange="DB.teams[${ti}].name=this.value;save()"></div>
       <div style="width:90px"><label>Team #</label><input value="${esc(t.num)}" onchange="DB.teams[${ti}].num=this.value;save()"></div></div>
       ${playerRows(t.players, 'DB.teams[' + ti + '].players')}
@@ -627,11 +669,11 @@ function viewNight(n){
     let st = '<span class="pill">Not started</span>', info = '', act = `<button class="pri" onclick="go('lineup',{mi:${i}})">Set lineup</button>`;
     if (i === 4 && !n.scotchFormat) act = `<button class="pri" onclick="chooseScotchFormat()">Choose format</button>`;
     if (m) {
-      const nm = m.type === 'scotch' ? m.home.players.map(p => p.name.split(' ')[0]).join('/') + ' vs ' + m.away.players.map(p => p.name.split(' ')[0]).join('/') : pName(m.home.players[0]) + ' vs ' + pName(m.away.players[0]);
-      info = `<div>${esc(nm)}</div><div class="muted">${m.format === '8ball' ? '8-ball' : '9-ball'} · SL ${m.home.sl} v ${m.away.sl}${m.race ? ' · race ' + m.race.home + '–' + m.race.away : ' · to ' + m.target.home + '–' + m.target.away}</div>`;
-      if (m.status === 'done') { st = '<span class="pill done">Final</span>'; info += `<div><strong>${tName(n, 'home')} ${m.result.pts.home} – ${m.result.pts.away} ${tName(n, 'away')}</strong></div>`; act = `<button class="grow" onclick="go('match',{mi:${i}})">View / undo</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
+      const nmS = side => `<span class="t-${side}">${esc(m.type === 'scotch' ? m[side].players.map(p => p.name.split(' ')[0]).join('/') : pName(m[side].players[0]))}</span>`;
+      info = `<div>${nmS('home')} vs ${nmS('away')}</div><div class="muted">${m.format === '8ball' ? '8-ball' : '9-ball'} · SL ${m.home.sl} v ${m.away.sl}${m.race ? ' · race ' + m.race.home + '–' + m.race.away : ' · to ' + m.target.home + '–' + m.target.away}</div>`;
+      if (m.status === 'done') { st = '<span class="pill done">Final</span>'; info += `<div><strong>${tn(n, 'home')} ${m.result.pts.home} – ${m.result.pts.away} ${tn(n, 'away')}</strong></div>`; act = `<button class="grow" onclick="go('match',{mi:${i}})">View / undo</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
       else { st = '<span class="pill live">Live</span>'; act = `<button class="pri grow" onclick="go('match',{mi:${i}})">Continue scoring</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
-    } else if (i === 4 && n.scotchFormat) info = `<div class="muted">Format: ${n.scotchFormat === '8ball' ? '8-ball' : '9-ball'} (chosen by ${esc(tName(n, n.scotchChooser || 'home'))})</div>`;
+    } else if (i === 4 && n.scotchFormat) info = `<div class="muted">Format: ${n.scotchFormat === '8ball' ? '8-ball' : '9-ball'} (chosen by ${tn(n, n.scotchChooser || 'home')})</div>`;
     return `<div class="card ${m && m.status === 'done' ? 'done' : ''}"><div class="row"><strong class="grow">${i + 1}. ${kindLabel(i)}${i === 4 && n.scotchFormat ? ' (' + n.scotchFormat.replace('ball', '-ball') + ')' : ''}</strong>${st}</div>${info}<div class="row" style="margin-top:8px">${act}</div></div>`;
   }).join('');
   return `${cards}
@@ -641,8 +683,8 @@ function viewNight(n){
 function chooseScotchFormat(){
   const n = night(), s = nightScore(n);
   const trailing = s.home < s.away ? 'home' : s.away < s.home ? 'away' : null;
-  const pick = (side) => `<button onclick="setScotch('8ball','${side}')">8-ball (${esc(tName(n, side))} chooses)</button><button onclick="setScotch('9ball','${side}')">9-ball (${esc(tName(n, side))} chooses)</button>`;
-  modal(`<h2>Scotch Doubles format</h2>${trailing ? `<p>The trailing team (<strong>${esc(tName(n, trailing))}</strong>, ${s[trailing]} points) chooses.</p>${pick(trailing)}` :
+  const pick = (side) => `<button class="${side}-btn" onclick="setScotch('8ball','${side}')">8-ball (${tn(n, side)} chooses)</button><button class="${side}-btn" onclick="setScotch('9ball','${side}')">9-ball (${tn(n, side)} chooses)</button>`;
+  modal(`<h2>Scotch Doubles format</h2>${trailing ? `<p>The trailing team (<strong>${tn(n, trailing)}</strong>, ${s[trailing]} points) chooses.</p>${pick(trailing)}` :
     `<p>Points are tied (${s.home}–${s.away}). Pick who chooses:</p>${pick('home')}${pick('away')}`}<button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
 function setScotch(f, side){ const n = night(); n.scotchFormat = f; n.scotchChooser = side; save(); closeModal(); go('lineup', { mi: 4 }); }
@@ -657,8 +699,8 @@ function viewLineup(n){
   if (!op.length) return `<div class="card"><p>Add the opposing team's players first.</p><button class="pri" onclick="go('teams')">Edit rosters</button><p class="muted">Rosters on a night are copied when the night starts. Add them under Rosters, then start a new night, or add players below.</p>${oppQuickAdd()}</div>`;
   const whoBreaks = `<label>Who breaks first (lag winner)?</label><select id="l_br"><option value="home">${esc(tName(n, 'home'))}</option><option value="away">${esc(tName(n, 'away'))}</option></select>`;
   const dbl = kind === 'S';
-  const pickers = dbl ? ['us', 'opp'].map(t => `<h3>${esc(t === 'us' ? n.us.name : n.opp.name)}</h3><div class="row"><div class="grow"><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div><div class="grow"><select id="l_${t}2" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div></div>`).join('')
-    : ['us', 'opp'].map(t => `<h3>${esc(t === 'us' ? n.us.name : n.opp.name)}</h3><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select>`).join('');
+  const pickers = dbl ? ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(teamColorOf(t === 'us' ? n.us : n.opp), esc(t === 'us' ? n.us.name : n.opp.name))}</h3><div class="row"><div class="grow"><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div><div class="grow"><select id="l_${t}2" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div></div>`).join('')
+    : ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(teamColorOf(t === 'us' ? n.us : n.opp), esc(t === 'us' ? n.us.name : n.opp.name))}</h3><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select>`).join('');
   return `<div class="card"><h2>${kindLabel(i)}${fmt ? ' · ' + (fmt === '8ball' ? '8-ball' : '9-ball') : ''}</h2>${pickers}<div id="capnote"></div>${whoBreaks}
     <button class="pri" style="width:100%;margin-top:14px" onclick="startMatch()">Start match</button>
     <button class="ghost" style="width:100%;margin-top:8px" onclick="go('night')">Cancel</button>
@@ -701,6 +743,9 @@ const firstN = p => p.name.split(' ')[0];
 function pLbl(m, p){ const all = [...m.home.players, ...m.away.players]; const dup = all.filter(q => firstN(q) === firstN(p)).length > 1; const last = p.name.split(' ').slice(1).join(' '); return dup && last ? firstN(p) + ' ' + last[0] : firstN(p); }
 const sideLbl = (m, side) => m[side].players.map(p => pLbl(m, p)).join(' / ');
 const sideLblFull = (m, side) => m[side].players.map(p => p.name).join(' / ');
+const tl = (m, side) => `<span class="t-${side}">${esc(sideLbl(m, side))}</span>`;
+const tlF = (m, side) => `<span class="t-${side}">${esc(sideLblFull(m, side))}</span>`;
+const shooterHtml = (m, side, isS) => `<span class="t-${side} shooter-name">${esc(isS ? shooterNm(m, side) : sideLbl(m, side))}</span>`;
 const lastAct = {};
 
 function viewMatch(n){
@@ -711,15 +756,15 @@ function viewMatch(n){
   const pts = is8 ? gamesWon8(m) : points9(m);
   const goal = is8 ? m.race : m.target;
   const tot = is8 ? (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals8(m)) : (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals9(m));
-  const cell = side => `<div class="${sh === side ? 'shoot' : ''}"><div class="nm">${esc(sideLbl(m, side))}</div><div class="muted">SL ${m[side].sl} · ${esc(shortName(tName(n, side), 14))}</div>
+  const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div><div class="muted">SL ${m[side].sl} · <span class="t-${side}">${esc(shortName(tName(n, side), 14))}</span></div>
      <div class="big">${pts[side]}<span class="muted" style="font-size:.4em"> / ${goal[side]}${is8 ? ' games' : ' pts'}</span></div>
      ${isS ? '' : `<div class="muted">Timeouts left ${m.toLimit[side] - m.to[side]} · Def. shots ${tot.ds[side]}</div>`}</div>`;
   let html = `<div class="card"><div class="row"><strong class="grow">${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
     <div class="score2">${cell('home')}${cell('away')}</div>
     ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total innings ${tot.innings}</div>` : ''}</div>`;
   if (done) {
-    html += `<div class="card done"><h2>Final</h2><p><strong>${esc(sideLblFull(m, m.result.winner))}</strong> wins.</p>
-      <p>${esc(tName(n, 'home'))}: <strong>${m.result.pts.home}</strong> pts · ${esc(tName(n, 'away'))}: <strong>${m.result.pts.away}</strong> pts</p>
+    html += `<div class="card done"><h2>Final</h2><p><strong>${tlF(m, m.result.winner)}</strong> wins.</p>
+      <p>${tn(n, 'home')}: <strong>${m.result.pts.home}</strong> pts · ${tn(n, 'away')}: <strong>${m.result.pts.away}</strong> pts</p>
       <div class="row"><button class="grow" onclick="doUndo()">Undo last action (reopen)</button><button class="grow dng" onclick="deleteMatch()">Delete match</button></div></div>`;
   } else if (is8) html += controls8(n, m, isS); else html += controls9(n, m, isS);
   html += isS ? scotchTurnHtml(n, m) : '';
@@ -731,39 +776,39 @@ function viewMatch(n){
 function controls8(n, m, isS){
   const c = m.cur; if (!c.shooter) c.shooter = c.breaker;
   const sh = c.shooter;
-  let html = `<div class="card"><h3>Game ${m.games.length + 1} · ${esc(sideLbl(m, c.breaker))} broke${isS ? '' : ' · inning ' + (c.innings + 1)}</h3>`;
-  if (!isS) html += `<div class="muted" style="margin-bottom:8px">Now shooting: <strong style="color:var(--${sh})">${esc(sideLbl(m, sh))}</strong>. Tap when their turn ends. One inning is added each time ${esc(sideLbl(m, other(m.breaker)))}'s turn ends (${esc(sideLbl(m, m.breaker))} broke the first game of this match, so ${esc(sideLbl(m, other(m.breaker)))} ends every inning).</div>
-    <div class="row"><button class="grow pri ${sh === 'home' ? 'home-btn' : 'away-btn'}" onclick="act('end8')">${esc(sideLbl(m, sh))}: turn is over</button></div>
-    <div class="row" style="margin-top:8px"><button class="grow" onclick="act('safe8')">Defensive shot by ${esc(sideLbl(m, sh))} (counts it and ends the turn)</button></div>
-    <div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${esc(sideLbl(m, 'home'))}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${esc(sideLbl(m, 'away'))}</button></div>`;
+  let html = `<div class="card"><h3 class="neutral">Game ${m.games.length + 1} · ${tl(m, c.breaker)} broke${isS ? '' : ' · inning ' + (c.innings + 1)}</h3>`;
+  if (!isS) html += `<div style="margin-bottom:8px">Shooting: ${shooterHtml(m, sh, false)} · tap when the turn ends</div>
+    <div class="row"><button class="grow fill-${sh}" onclick="act('end8')">${tl(m, sh)}: turn is over</button></div>
+    <div class="row" style="margin-top:8px"><button class="grow" onclick="act('safe8')">Defensive shot by ${tl(m, sh)} (counts it and ends the turn)</button></div>
+    <div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`;
   html += `<div class="row" style="margin-top:12px"><button class="grow pri" onclick="gameOverShooter()">Game over</button></div>
-    <p class="muted" style="margin:4px 0 0">Asks how it ended for ${esc(sideLbl(m, sh))}, who shot last. Voice: say "game over".</p></div>`;
+    <p class="muted" style="margin:4px 0 0">Asks how it ended for ${tl(m, sh)}, who shot last. Voice: say "game over".</p></div>`;
   return html;
 }
 function gameOver8(w){
   const m = curMatch(), n = night(), o = other(w), isS = m.type === 'scotch';
   const R = (code, label, extra) => `<button onclick="finishGame8('${w}','${code}',${extra ? "{breakAndRun:true}" : '{}'})">${label}</button>`;
-  modal(`<h2>${esc(sideLbl(m, w))} wins the game. How?</h2>
-    ${R('pocketed8', 'Pocketed the 8 legally')}${R('opp_scratch8', esc(sideLbl(m, o)) + ' scratched on the 8')}${R('early8', esc(sideLbl(m, o)) + ' pocketed the 8 early')}
+  modal(`<h2>${tl(m, w)} wins the game. How?</h2>
+    ${R('pocketed8', 'Pocketed the 8 legally')}${R('opp_scratch8', tl(m, o) + ' scratched on the 8')}${R('early8', tl(m, o) + ' pocketed the 8 early')}
     ${R('break8', '8 on the break (win)')}${isS ? '' : R('pocketed8', 'Break and run', true)}${R('forfeit', 'Forfeit or other')}<button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
 /* Game over, APA-app style: answered from the point of view of whoever shot last (the current shooter). */
 function gameOverShooter(){
   const m = curMatch(); const c = m.cur; const sh = c.shooter || c.breaker, o = other(sh), isS = m.type === 'scotch';
-  const nm = esc(isS ? sideLbl(m, sh) : sideLbl(m, sh));
+  const nm = tl(m, sh);
   const onBreak = sh === c.breaker && !(c.passes || c.shots);
   const W = (code, label, extra) => `<button class="${sh === 'home' ? 'home-btn' : 'away-btn'}" onclick="finishGame8('${sh}','${code}',${extra ? '{breakAndRun:true}' : '{}'})">${label}</button>`;
   const L = (code, label) => `<button class="${o === 'home' ? 'home-btn' : 'away-btn'}" onclick="finishGame8('${o}','${code}',{})">${label}</button>`;
   window.go8Open = true;
-  modal(`<h2>Game over: how did it end for <span style="color:var(--${sh})">${nm}</span>?</h2>
-    <h3>${nm} wins</h3>${W('pocketed8', 'Made the 8 legally')}${onBreak ? W('break8', '8 on the break') + (isS ? '' : W('pocketed8', 'Break and run (made the 8)', true)) : ''}
-    <h3>${nm} loses</h3>${L('opp_scratch8', 'Scratched on the 8')}${L('early8', 'Made the 8 early')}${L('wrong8', '8 in the wrong pocket')}${onBreak ? L('break_scratch8', '8 on the break, but scratched') : ''}
+  modal(`<h2>Game over: how did it end for ${nm}?</h2>
+    <h3 class="neutral">${nm} wins</h3>${W('pocketed8', 'Made the 8 legally')}${onBreak ? W('break8', '8 on the break') + (isS ? '' : W('pocketed8', 'Break and run (made the 8)', true)) : ''}
+    <h3 class="neutral">${nm} loses</h3>${L('opp_scratch8', 'Scratched on the 8')}${L('early8', 'Made the 8 early')}${L('wrong8', '8 in the wrong pocket')}${onBreak ? L('break_scratch8', '8 on the break, but scratched') : ''}
     <button onclick="closeModal();window.go8Open=false;gameOver8Pick()">Something else (forfeit, etc.)</button>
     <button class="ghost" onclick="closeModal();window.go8Open=false">Cancel</button>`);
 }
 function gameOver8Pick(){
   const m = curMatch();
-  modal(`<h2>Who won the game?</h2><button class="home-btn" onclick="gameOver8('home')">${esc(sideLbl(m, 'home'))}</button><button class="away-btn" onclick="gameOver8('away')">${esc(sideLbl(m, 'away'))}</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
+  modal(`<h2>Who won the game?</h2><button class="home-btn" onclick="gameOver8('home')">${tl(m, 'home')}</button><button class="away-btn" onclick="gameOver8('away')">${tl(m, 'away')}</button><button class="ghost" onclick="closeModal()">Cancel</button>`);
 }
 function finishGame8(w, reason, flags){
   window.go8Open = false;
@@ -779,13 +824,13 @@ function controls9(n, m, isS){
   const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'home' || v === 'away' ? sideLbl(m, v).split(' ')[0] : v === 'dead' ? 'dead' : '';
     return `<div class="ball ${cls} ${b === 9 ? 'nine' : ''}" onclick="ballTap(${b})">${b}<small>${esc(own)}${b === 9 ? ' · 2 pts' : ''}</small></div>`; };
   const need = isS && r.needsPick;
-  let html = `<div class="card"><h3>Rack ${m.racks.length + 1} · ${esc(sideLbl(m, r.breaker))} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
-    ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${esc(sideLbl(m, need))} below.</div>`
-      : `<div style="margin-bottom:6px;color:var(--${sh})">Shooting: <strong style="text-transform:uppercase;font-size:1.2em">${esc(isS ? shooterNm(m, sh) : sideLbl(m, sh))}</strong> · tap a ball when it is pocketed</div>`}
+  let html = `<div class="card"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
+    ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${tl(m, need)} below.</div>`
+      : `<div style="margin-bottom:6px">Shooting: ${shooterHtml(m, sh, isS)} · tap a ball when it is pocketed</div>`}
     <div class="balls">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     <div class="row" style="margin-top:8px">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over (miss / foul / safety)</button>` : `<button class="grow pri" onclick="act('end9')">Turn over (miss / foul)</button><button class="grow" onclick="act('safe9')">Defensive shot (safety)</button>`}</div>
-    ${isS ? '' : `<div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${esc(sideLbl(m, 'home'))}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${esc(sideLbl(m, 'away'))}</button></div>`}
+    ${isS ? '' : `<div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`}
     <p class="muted">Rack total is always 10 points: balls 1 to 8 are 1 each, the 9 is 2. Dead balls count toward the rack but go to nobody.</p></div>`;
   return html;
 }
@@ -815,7 +860,7 @@ function nineDo(kind){
 function fixBall(b){
   const m = curMatch(), r = m.cur;
   modal(`<h2>Ball ${b}</h2><p class="muted">Currently: ${r.balls[b]}</p>
-    <button onclick="setBall(${b},'home')">Credit to ${esc(sideLbl(m, 'home'))}</button><button onclick="setBall(${b},'away')">Credit to ${esc(sideLbl(m, 'away'))}</button>
+    <button onclick="setBall(${b},'home')">Credit to ${tl(m, 'home')}</button><button onclick="setBall(${b},'away')">Credit to ${tl(m, 'away')}</button>
     <button onclick="setBall(${b},'dead')">Mark dead</button><button onclick="setBall(${b},null)">Clear (back on the table)</button><button class="ghost" onclick="closeModal()">Close</button>`);
 }
 function setBall(b, v){ const m = curMatch(); pushUndo(m); m.cur.balls[b] = v; closeModal(); afterAction(); }
@@ -824,8 +869,8 @@ function setBall(b, v){ const m = curMatch(); pushUndo(m); m.cur.balls[b] = v; c
 function scotchTurnHtml(n, m){
   if (m.status === 'done') return '';
   const c = m.cur; let html = `<div class="card"><h3>Scotch turn</h3>`;
-  ['home', 'away'].forEach(t => { html += `<div class="muted">${esc(sideLbl(m, t))}: ${c.slot[t] ? 'shooter ' + esc(m[t].players[c.slot[t] === 'A' ? 0 : 1].name) : 'not picked yet'}${c.shooter === t ? ' ← at the table' : ''}</div>`; });
-  if (c.needsPick) html += `<p><strong>${esc(sideLbl(m, c.needsPick))} gets the table. Who shoots first?</strong></p><div class="row">${m[c.needsPick].players.map((p, k) => `<button class="grow pri" onclick="act('pick','${c.needsPick}','${k === 0 ? 'A' : 'B'}')">${esc(p.name)}</button>`).join('')}</div>`;
+  ['home', 'away'].forEach(t => { html += `<div class="muted">${tl(m, t)}: ${c.slot[t] ? 'shooter ' + esc(m[t].players[c.slot[t] === 'A' ? 0 : 1].name) : 'not picked yet'}${c.shooter === t ? ' ← at the table' : ''}</div>`; });
+  if (c.needsPick) html += `<p><strong>${tl(m, c.needsPick)} gets the table. Who shoots first?</strong></p><div class="row">${m[c.needsPick].players.map((p, k) => `<button class="grow pri" onclick="act('pick','${c.needsPick}','${k === 0 ? 'A' : 'B'}')">${esc(p.name)}</button>`).join('')}</div>`;
   if (m.format === '8ball') html += `<div class="row" style="margin-top:8px"><button class="grow pri" onclick="act('shotover')">Shot over</button></div>`;
   return html + `<p class="muted">Scotch Doubles has no innings, defensive shots, or timeouts. Every shot ends the turn and partners alternate.</p></div>`;
 }
@@ -851,8 +896,8 @@ function deleteMatch(){ if (!confirm('Delete this match and start it over?')) re
 const REASON = { pocketed8: 'Pocketed 8', opp_scratch8: 'Opp scratched on 8', early8: 'Opp 8 early', wrong8: 'Opp 8 wrong pocket', break8: '8 on break', break_scratch8: 'Opp scratched on 8 break', forfeit: 'Forfeit/other' };
 function history(n, m){
   let rows = '';
-  if (m.format === '8ball') rows = m.games.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(sideLbl(m, g.winner))}</td><td>${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`).join('');
-  else rows = m.racks.map((r, i) => { const p = rackPoints(r); return `<tr><td>${i + 1}</td><td>${esc(sideLbl(m, r.winner))}</td><td>${p.home}–${p.away}${p.dead ? ' (dead ' + p.dead + ')' : ''}${r.flags.breakAndRun ? ' · B&R' : ''}${r.flags.nineOnSnap ? ' · 9 on snap' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${r.innings}</td><td class="n">${r.ds.home}–${r.ds.away}</td>`}</tr>`; }).join('');
+  if (m.format === '8ball') rows = m.games.map((g, i) => `<tr><td>${i + 1}</td><td>${tl(m, g.winner)}</td><td>${REASON[g.reason] || g.reason}${g.breakAndRunStrict ? ' · B&R' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${g.innings}</td><td class="n">${g.ds.home}–${g.ds.away}</td>`}</tr>`).join('');
+  else rows = m.racks.map((r, i) => { const p = rackPoints(r); return `<tr><td>${i + 1}</td><td>${tl(m, r.winner)}</td><td>${p.home}–${p.away}${p.dead ? ' (dead ' + p.dead + ')' : ''}${r.flags.breakAndRun ? ' · B&R' : ''}${r.flags.nineOnSnap ? ' · 9 on snap' : ''}</td>${m.type === 'scotch' ? '' : `<td class="n">${r.innings}</td><td class="n">${r.ds.home}–${r.ds.away}</td>`}</tr>`; }).join('');
   if (!rows) return '';
   return `<div class="card"><h3>History</h3><table><tr><th>#</th><th>Won by</th><th>Detail</th>${m.type === 'scotch' ? '' : '<th class="n">Inn.</th><th class="n">Def. shots (home–away)</th>'}</tr>${rows}</table></div>`;
 }
@@ -873,11 +918,11 @@ function resultText(n){
 function viewSummary(n){
   const s = nightScore(n), r = resultText(n);
   const rows = n.matches.map((x, i) => { const m = x && x.m; if (!m) return `<tr><td>${kindLabel(i)}</td><td colspan="3" class="muted">Not played</td></tr>`;
-    const nm = m.type === 'scotch' ? sideLbl(m, 'home') + ' v ' + sideLbl(m, 'away') : pName(m.home.players[0]) + ' v ' + pName(m.away.players[0]);
-    return `<tr><td>${kindLabel(i)}</td><td>${esc(nm)}</td><td class="n">${m.status === 'done' ? m.result.pts.home : '…'}</td><td class="n">${m.status === 'done' ? m.result.pts.away : '…'}</td></tr>`; }).join('');
+    const nmS = side => `<span class="t-${side}">${esc(m.type === 'scotch' ? sideLbl(m, side) : pName(m[side].players[0]))}</span>`;
+    return `<tr><td>${kindLabel(i)}</td><td>${nmS('home')} v ${nmS('away')}</td><td class="n">${m.status === 'done' ? m.result.pts.home : '…'}</td><td class="n">${m.status === 'done' ? m.result.pts.away : '…'}</td></tr>`; }).join('');
   const mail = 'mailto:mixedformat@apapool.com?subject=' + encodeURIComponent(r.subject) + '&body=' + encodeURIComponent(r.body);
   return `<div class="card"><h2>${esc(r.subject)}</h2><p class="muted">${esc(nightLabel(n) || 'Week ?')} · ${esc(n.date)} · ${esc(n.venue)}</p>
-    <table><tr><th>Match</th><th>Players</th><th class="n">${esc(tNum(n, 'home'))}</th><th class="n">${esc(tNum(n, 'away'))}</th></tr>${rows}<tr><th colspan="2">Total</th><th class="n">${s.home}</th><th class="n">${s.away}</th></tr></table></div>
+    <table><tr><th>Match</th><th>Players</th><th class="n">${tnum(n, 'home')}</th><th class="n">${tnum(n, 'away')}</th></tr>${rows}<tr><th colspan="2">Total</th><th class="n">${s.home}</th><th class="n">${s.away}</th></tr></table></div>
     <div class="card"><h3>Scoresheet &amp; submit</h3>
     <label>Which team put up the first player tonight?</label><select onchange="setFirstUp(this.value)"><option value="">Not set</option><option value="us" ${n.firstUp === 'us' ? 'selected' : ''}>${esc(n.us.num)} ${esc(n.us.name)}</option><option value="opp" ${n.firstUp === 'opp' ? 'selected' : ''}>${esc(n.opp.num)} ${esc(n.opp.name)}</option></select>
     <label>"5-Digit Team #" on the sheet</label><input value="${esc(n.us.sheetNum || DB.us.sheetNum || '')}" onchange="night().us.sheetNum=this.value.trim();save()">
@@ -915,9 +960,9 @@ function viewFix(n){
   let rows = list.map((g, i) => row(g, 'list', i, (is8 ? 'Game ' : 'Rack ') + (i + 1))).join('');
   if (m.status !== 'done') rows += row(m.cur, 'cur', 0, (is8 ? 'Game ' : 'Rack ') + (list.length + 1) + ' (now)');
   return `<div class="row"><button class="ghost" onclick="go('night')">← All matches</button><button class="ghost" onclick="go('match',{mi:${V.mi}})">Open match</button></div>
-  <div class="card"><h2>Fix: ${kindLabel(V.mi)}</h2><p class="muted">${esc(pName(m.home.players[0]))} (home) v ${esc(pName(m.away.players[0]))} (away). Use − and + to correct a number. Each change can be undone with the Undo button on the match screen.</p>
-  <table><tr><th></th><th class="n">Innings</th><th class="n">Def. shots<br>${esc(pLbl(m, m.home.players[0]))}</th><th class="n">Def. shots<br>${esc(pLbl(m, m.away.players[0]))}</th></tr>${rows}</table>
-  <h3>Timeouts used</h3><div class="row"><div class="grow">${esc(pLbl(m, m.home.players[0]))} ${step('m', 0, 'to', 'home', m.to.home)} <span class="muted">of ${m.toLimit.home}</span></div><div class="grow">${esc(pLbl(m, m.away.players[0]))} ${step('m', 0, 'to', 'away', m.to.away)} <span class="muted">of ${m.toLimit.away}</span></div></div>
+  <div class="card"><h2>Fix: ${kindLabel(V.mi)}</h2><p class="muted"><span class="t-home">${esc(pName(m.home.players[0]))}</span> (home) v <span class="t-away">${esc(pName(m.away.players[0]))}</span> (away). Use − and + to correct a number. Each change can be undone with the Undo button on the match screen.</p>
+  <table><tr><th></th><th class="n">Innings</th><th class="n">Def. shots<br>${tl(m, 'home')}</th><th class="n">Def. shots<br>${tl(m, 'away')}</th></tr>${rows}</table>
+  <h3>Timeouts used</h3><div class="row"><div class="grow">${tl(m, 'home')} ${step('m', 0, 'to', 'home', m.to.home)} <span class="muted">of ${m.toLimit.home}</span></div><div class="grow">${tl(m, 'away')} ${step('m', 0, 'to', 'away', m.to.away)} <span class="muted">of ${m.toLimit.away}</span></div></div>
   <p class="muted">Need to change who won a ${is8 ? 'game' : 'rack'} or the ball credits? Open the match and use Undo to step back to that point.</p></div>`;
 }
 function fixAdj(which, idx, field, side, d){
@@ -1353,7 +1398,7 @@ function importSave(){
 /* ===== Captain signatures: each captain signs with a finger on the phone; saved on the night and printed on the scoresheet ===== */
 function sigPadHtml(n, side){
   const has = sigFor(n, side);
-  return `<div style="margin-top:10px"><label>${side === 'home' ? 'Home' : 'Visiting'} team captain: ${esc(tName(n, side))} (${esc(tNum(n, side))})</label>
+  return `<div style="margin-top:10px"><label>${side === 'home' ? 'Home' : 'Visiting'} team captain: <span class="t-${side}">${esc(tName(n, side))} (${esc(tNum(n, side))})</span></label>
     ${has ? `<div class="row"><img src="${has}" style="background:#fff;border-radius:8px;height:60px;max-width:70%"><button class="sm" onclick="clearSig('${side}')">Re-sign</button></div>`
           : `<canvas id="sig_${side}" width="600" height="180" style="width:100%;height:90px;background:#fff;border-radius:8px;touch-action:none"></canvas>
              <div class="row"><button class="sm" onclick="wipeSig('${side}')">Clear</button><button class="sm pri" onclick="keepSig('${side}')">Save signature</button></div>`}</div>`;
