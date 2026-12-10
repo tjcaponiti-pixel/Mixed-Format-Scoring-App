@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d2e"><title>Solids Right - Mixed Format Scorer</title><style>
 :root{
-  --felt:#0f4d36; --felt-d:#0a3a29; --felt-l:#1a6a4a; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
-  --chalk:#f4f1e6; --ink:#1b1b1b; --gold:#e3b341; --red:#c8483a; --blue:#4a8fd0; --mute:#a9c4b6;
+  --felt:#2f6b4f; --felt-d:#3c7d5d; --felt-l:#3f8262; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
+  --chalk:#f4f1e6; --ink:#1b1b1b; --gold:#f4f1e6; --red:#c8483a; --blue:#4a8fd0; --mute:#a9c4b6;
   --home:#e3b341; --away:#7fb6e6; --home-ink:#111; --away-ink:#111; --home-txt:#e3b341; --away-txt:#7fb6e6; --home-bg:transparent; --away-bg:transparent; --home-pad:0; --away-pad:0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -96,6 +96,49 @@ button.pri.away-btn{background:var(--away);border-color:#4f86b8;color:#0b2236}
 .ball.dead{filter:grayscale(1);opacity:.45;text-decoration:line-through}
 .ball.dead small{background:#000a;color:#ddd}
 
+
+/* ===== Table look (Tom 2026-12-10): mid-green felt, dark wood rails with white diamond sights, ivory accent ===== */
+button.pri{background:#f4f1e6;color:#13261c;border-color:#cfc8ad}
+.card.done{border-color:#f4f1e6}
+.score2 > div{background:#285e45}
+header.rail{padding-bottom:16px}
+header.rail::after,.dock::before{content:'';position:absolute;left:0;right:0;height:8px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M5 0.5L8 4L5 7.5L2 4Z' fill='%23f4f1e6'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:12.5% 8px;opacity:.9}
+header.rail::after{bottom:3px}
+.dock::before{top:2px}
+.dock{padding-top:16px}
+/* section headings drawn like the head string: a dotted line across the table */
+main > h2{display:flex;align-items:center;gap:10px}
+main > h2::after{content:'';flex:1;border-top:3px dotted #f4f1e6a0}
+/* 8-ball / 9-ball icons */
+.bicon{display:inline-flex;width:1.6em;height:1.6em;border-radius:50%;align-items:center;justify-content:center;vertical-align:middle;box-shadow:inset -3px -4px 6px #0007,0 1px 3px #0008;margin-right:2px}
+.bicon span{background:#fff;color:#111;border-radius:50%;width:1.05em;height:1.05em;font-size:.72em;display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1}
+.bicon.b8{background:radial-gradient(circle at 35% 30%,#666,#111 60%)}
+.bicon.b9{background:linear-gradient(#fbfaf5 0 24%,#f2c200 24% 76%,#fbfaf5 76%)}
+/* 9-ball rack: cue-ball style balls racked in a diamond */
+.rack{--d:min(21vw,86px);position:relative;width:calc(var(--d) * 3);height:calc(var(--d) * 4.464);margin:16px auto 10px}
+.rack::before{content:'';position:absolute;left:calc(var(--d) * -.32);right:calc(var(--d) * -.32);top:calc(var(--d) * -.5);bottom:calc(var(--d) * -.5);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(#8a5f3a,#5a3a22)}
+.rack::after{content:'';position:absolute;left:calc(var(--d) * -.2);right:calc(var(--d) * -.2);top:calc(var(--d) * -.33);bottom:calc(var(--d) * -.33);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--felt)}
+.rball{position:absolute;z-index:1;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0 14%,#f6f3ea 40%,#d6cfbb 100%);box-shadow:0 3px 6px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111;cursor:pointer;border:3px solid #0003}
+.rball b{font-size:1.55em;font-weight:800;line-height:1}
+.rball small{font-size:.62em;font-weight:700;max-width:86%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:8px;padding:0 5px;margin-top:2px}
+.rball small:empty{display:none}
+.rball.home{border:6px solid var(--home);box-shadow:0 0 0 2px #0009,0 0 14px var(--home)} .rball.home small{background:var(--home);color:var(--home-ink)}
+.rball.away{border:6px solid var(--away);box-shadow:0 0 0 2px #0009,0 0 14px var(--away)} .rball.away small{background:var(--away);color:var(--away-ink)}
+.rball.dead{filter:grayscale(1);opacity:.45;text-decoration:line-through} .rball.dead small{background:#000a;color:#ddd}
+.rball:active{transform:scale(.95)}
+header.rail .t-home{color:var(--home-rail)} header.rail .t-away{color:var(--away-rail)}
+.bar .pts.home{color:var(--home-rail)} .bar .pts.away{color:var(--away-rail)}
+.rack{margin-bottom:calc(var(--d) * .7)}
+.t-home{box-shadow:inset 0 0 0 2px var(--home-ring,transparent)} .t-away{box-shadow:inset 0 0 0 2px var(--away-ring,transparent)}
+button.fill-home .t-home,button.fill-away .t-away{box-shadow:none}
+/* real pool-ball look for the rack: each ball in its own color with a white number circle; the 9 is a yellow stripe */
+.rball{--bc:#f2c100;background:radial-gradient(circle at 34% 28%,#ffffff88 0 8%,transparent 30%),radial-gradient(circle at 50% 50%,var(--bc) 55%,color-mix(in srgb,var(--bc) 60%,#000) 100%)}
+.rball.bc1{--bc:#f2c100} .rball.bc2{--bc:#1f4fb5} .rball.bc3{--bc:#d6291f} .rball.bc4{--bc:#5b2a91} .rball.bc5{--bc:#f07b0a} .rball.bc6{--bc:#0f7a3a} .rball.bc7{--bc:#7a1423} .rball.bc8{--bc:#161616}
+.rball.bc9{background:radial-gradient(circle at 34% 28%,#ffffff88 0 8%,transparent 30%),linear-gradient(#f6f3ea 0 22%,#f2c100 22% 78%,#f6f3ea 78%);box-shadow:inset -6px -8px 12px #0005,0 3px 6px #0008}
+.rball b{background:#fbfaf5;color:#111;border-radius:50%;width:1.45em;height:1.45em;display:flex;align-items:center;justify-content:center;font-size:1.25em}
+.rball small{background:#0008;color:#fff}
+.rball.home small{background:var(--home);color:var(--home-ink)} .rball.away small{background:var(--away);color:var(--away-ink)}
+.rball.dead small{background:#000a;color:#ddd}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -438,10 +481,11 @@ const SEED_SCHED = [['2026-12-03','11508',true,"Bender's"],['2026-12-17','11501'
 /* Midnight Riders roster from Tom's APA pastes 2026-12-10: 8-ball SLs from the 11404 page, 9-ball SLs from the 11504 page. */
 const MR_PLAYERS = [['21200512', 'Justin Brashear', 5, 5], ['21280044', 'Kimberly Bambarger', 3, 3], ['21280053', 'Rachel Buckley', 3, 3],
   ['21280046', 'Colin Moynihan', 4, 3], ['21279790', 'Brian Leonard', 5, 5], ['21280136', 'Kurt Gray', 5, 5]].map(([num, name, sl8, sl9]) => ({ num, name, sl8, sl9 }));
-/* team colors (Tom 2026-12-10): ours = 7-ball maroon; opponents assigned */
-const US_COLOR = '#7d1d32';
-const TEAM_COLOR = { '11508': '#6fa8ff', '11501': '#ff9a3c', '11505': '#b99cff', '11509': '#ff8fc7', '11503': '#d8b48a', '11507': '#4fd6e8', '11506': '#f2f2f2', '11510': '#ff8a75', '11504': '#9fb4c8' };
-const SPARE_COLORS = ['#c6e85a', '#ffd1a1', '#a1e3ff', '#e0a1ff', '#ffb3b3', '#b3ffd9', '#d9d9a1'];
+/* team colors (Tom 2026-12-10): each team takes the pool ball matching its team number (01 = 1-ball yellow, 02 = 2-ball blue ...).
+   Teams 09-15 are "stripes": white background with the ball's color as the text. */
+const BALL_HEX = { 1: '#f2c200', 2: '#1f4fc4', 3: '#d0202e', 4: '#5b2c8f', 5: '#f07b16', 6: '#0b7a3e', 7: '#7d1d32', 8: '#111111' };
+const BALL_NAME = { 1: 'yellow', 2: 'blue', 3: 'red', 4: 'purple', 5: 'orange', 6: 'green', 7: 'maroon', 8: 'black' };
+const CARD_BG = '#2f6b4f'; /* the card color team names sit on: team text is adjusted to stay readable on it */
 function defaultDB(){
   return {
     version: 2, updated: 0,
@@ -462,8 +506,6 @@ const FINALS_2026 = { week: 'Finals', label: 'Division Finals', date: '2026-12-1
   if (!DB.schedule.some(r => r.date === FINALS_2026.date && r.opp === FINALS_2026.opp)) DB.schedule.push(Object.assign({}, FINALS_2026));
   const tom = DB.us.players.find(p => p.num === '21212317'); if (tom && tom.sl8 === 3 && !DB.tomSl8Fix) { tom.sl8 = 4; } DB.tomSl8Fix = true; // APA 8-ball page shows SL 4
   if (!DB.us.sheetNum) DB.us.sheetNum = '114/115 02';
-  if (!DB.us.color) DB.us.color = US_COLOR;
-  let spare = 0; DB.teams.forEach(t => { if (!t.color) t.color = TEAM_COLOR[t.full] || SPARE_COLORS[spare++ % SPARE_COLORS.length]; });
   DB.schedule.forEach(r => { if (r.label === 'Division finals') r.label = 'Division Finals'; });
 })();
 function save(){
@@ -499,24 +541,55 @@ const printNum = num => String(num || '').slice(-5);
 
 /* ---------- team colors (Tom 2026-12-10: every team gets its own color wherever it appears; ours = 7-ball maroon; others assigned) ---------- */
 function lum(hex){ const h = String(hex || '#cccccc').replace('#', ''); const f = c => { c = parseInt(c, 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(h.slice(0, 2)) + 0.7152 * f(h.slice(2, 4)) + 0.0722 * f(h.slice(4, 6)); }
-const isDarkColor = c => lum(c) < 0.12;
-function teamColorOf(t){
-  if (!t) return '#cccccc'; if (t.color) return t.color;
-  if (t === DB.us || (DB.us && (t.name === DB.us.name))) return DB.us.color || US_COLOR;
-  const d = DB.teams.find(x => (t.full && x.full === t.full) || x.name === t.name); if (d && d.color) return d.color;
-  return TEAM_COLOR[t.full] || '#cccccc';
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+/* make a ball color readable on a background (4.5:1) by changing only its lightness, so it keeps its hue and stays vivid */
+function readable(hex, bg){
+  if (contrast(hex, bg) >= TEXT_MIN) return hex;
+  let [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l0 = (mx + mn) / 2, dd = mx - mn;
+  const sat = dd ? dd / (1 - Math.abs(2 * l0 - 1)) : 0;
+  let h = !dd ? 0 : mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h *= 60; if (h < 0) h += 360;
+  const toHex = l => { const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    const [a, bb, cc] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [a, bb, cc].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join(''); };
+  const up = lum(bg) < 0.18;
+  for (let k = 1; k <= 100; k++) { const l = up ? l0 + (1 - l0) * k / 100 : l0 * (1 - k / 100); const c = toHex(l); if (contrast(c, bg) >= TEXT_MIN) return c; }
+  return up ? '#ffffff' : '#000000';
+}
+const TEXT_MIN = 3.2; /* team names are bold, so a slightly lower contrast still reads and keeps the ball colors vivid */
+const RAIL_BG = '#8a5f3a'; /* lightest part of the wood rail */
+function findTeam(t){
+  if (!t) return null;
+  if (t === DB.us || (DB.us && ((t.full && t.full === DB.us.full) || t.name === DB.us.name))) return DB.us;
+  return DB.teams.find(x => (t.full && x.full === t.full) || (t.name && x.name === t.name)) || t;
+}
+/* ball number for a team: chosen in Rosters (t.ball), else its team number (01-15), else none */
+function teamBall(t){
+  const d = findTeam(t) || {}; if (d.ball) return +d.ball; if (t && t.ball) return +t.ball;
+  const n = parseInt(d.num || t.num || String(d.full || t.full || '').slice(-2), 10);
+  return n >= 1 ? ((n - 1) % 15) + 1 : 0;
+}
+function teamLook(t, on){
+  const bgc = on || CARD_BG, b = teamBall(t);
+  if (!b) return { txt: readable('#cccccc', bgc), bg: 'transparent', pad: '0', ring: 'transparent', fill: '#9aa7a0', ink: '#111111', ball: 0 };
+  const hex = BALL_HEX[b > 8 ? b - 8 : b], stripe = b > 8;
+  return { txt: stripe ? readable(hex, '#ffffff') : readable(hex, bgc), bg: stripe ? '#ffffff' : 'transparent', pad: stripe ? '.3em' : '0', ring: stripe ? hex : 'transparent', fill: hex, ink: lum(hex) < 0.2 ? '#ffffff' : '#111111', ball: b };
 }
 const nightTeam = (n, side) => teamOfSide(n, side) === 'us' ? n.us : n.opp;
-const sideColor = (n, side) => teamColorOf(nightTeam(n, side));
-/* Inline team-colored text for places outside a match night (home screen, rosters) */
-function teamSpan(color, html){ const dark = isDarkColor(color); return `<span class="tc" style="${dark ? `background:${color};color:#fff;padding:0 .25em` : `color:${color}`}">${html}</span>`; }
+/* Inline team-colored text: solid-ball teams = colored text; stripe teams = white tag with colored text */
+function teamSpan(t, html, on){ const L = teamLook(t, on); return `<span class="tc" style="color:${L.txt};background:${L.bg};padding:0 ${L.pad};box-shadow:inset 0 0 0 2px ${L.ring}">${html}</span>`; }
 function applyTeamVars(n){
   const r = document.documentElement.style;
   ['home', 'away'].forEach(side => {
-    const c = n ? sideColor(n, side) : (side === 'home' ? (DB.us.color || US_COLOR) : '#cccccc'); const dark = isDarkColor(c);
-    r.setProperty('--' + side, c); r.setProperty('--' + side + '-ink', dark ? '#ffffff' : '#111111');
-    r.setProperty('--' + side + '-txt', dark ? '#ffffff' : c); r.setProperty('--' + side + '-bg', dark ? c : 'transparent'); r.setProperty('--' + side + '-pad', dark ? '.25em' : '0');
+    const L = n ? teamLook(nightTeam(n, side)) : teamLook(DB.us);
+    r.setProperty('--' + side, L.fill); r.setProperty('--' + side + '-ink', L.ink);
+    r.setProperty('--' + side + '-txt', L.txt); r.setProperty('--' + side + '-rail', teamLook(n ? nightTeam(n, side) : DB.us, RAIL_BG).txt); r.setProperty('--' + side + '-bg', L.bg); r.setProperty('--' + side + '-pad', L.pad); r.setProperty('--' + side + '-ring', L.ring);
   });
+}
+function ballPickHtml(t, setter){
+  const cur = (findTeam(t) || t).ball || '';
+  const opt = b => `<option value="${b}" ${+cur === b ? 'selected' : ''}>${b} ball · ${BALL_NAME[b > 8 ? b - 8 : b]}${b > 8 ? ' stripe (white tag)' : ''}</option>`;
+  return `<label>Team color (pool ball)</label><select onchange="${setter}=this.value?+this.value:null;save();render()"><option value="">Automatic: by team number (${teamBall(t) || 'none'} ball)</option>${Array.from({ length: 15 }, (_, i) => opt(i + 1)).join('')}</select>`;
 }
 /* team-colored names inside a night: tn = team name, tl = player label (from app2) */
 const tn = (n, side) => `<span class="t-${side}">${esc(tName(n, side))}</span>`;
@@ -534,7 +607,7 @@ function render(){
       <div class="t" style="text-align:right"><div class="team"><span class="t-away">${esc(tNum(n, 'away'))} ${esc(shortName(tName(n, 'away'), 20))}</span></div></div></div>
       <div class="nav"><button class="sm ghost" onclick="go('night')">All matches</button><button class="sm ghost" onclick="go('home')">Home</button></div></header>`;
   } else {
-    head = `<header class="rail"><div class="bar"><div class="t"><strong>Mixed Format Scorer</strong><div style="font-size:.85em;margin-top:2px">${teamSpan(DB.us.color || US_COLOR, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')')}</div></div></div></header>`;
+    head = `<header class="rail"><div class="bar"><div class="t"><strong>Mixed Format Scorer</strong><div style="font-size:.85em;margin-top:2px">${teamSpan(DB.us, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')', RAIL_BG)}</div></div></div></header>`;
   }
   switch (V.name) {
     case 'home': body = viewHome(); break;
@@ -546,6 +619,7 @@ function render(){
     case 'summary': body = viewSummary(n); break;
     case 'fix': body = viewFix(n); break;
     case 'import': body = viewImport(); break;
+    case 'standings': body = viewStandingsImport(); break;
     case 'settings': body = viewSettings(); break;
     default: body = viewHome();
   }
@@ -560,19 +634,20 @@ function viewHome(){
   const past = DB.nights.filter(n => n.status === 'final').sort((a, b) => b.date.localeCompare(a.date));
   const card = n => { const s = nightScore(n); const us = n.weAre === 'home' ? s.home : s.away, op = n.weAre === 'home' ? s.away : s.home;
     return `<div class="card ${n.status === 'final' ? 'done' : ''}"><div class="row"><div class="grow"><strong>${esc(nightLabel(n) || 'Week ?')} · ${esc(n.date)}</strong><br>
-      vs ${teamSpan(teamColorOf(n.opp), esc(n.opp.num) + ' ' + esc(n.opp.name))}<br><span class="muted">${s.done}/5 matches · us ${us} – ${op}</span></div>
+      vs ${teamSpan(n.opp, esc(n.opp.num) + ' ' + esc(n.opp.name))}<br><span class="muted">${s.done}/5 matches · us ${us} – ${op}</span></div>
       <button class="pri" onclick="V.nightId='${n.id}';go('night')">Open</button></div></div>`; };
   return `<div class="row"><button class="pri grow" onclick="go('setup')">Start new match night</button></div>
     <h2>Season schedule</h2>${schedHtml()}
     <h2>In progress</h2>${live.map(card).join('') || '<p class="muted">No match night in progress.</p>'}
     <h2>Past nights</h2>${past.map(card).join('') || '<p class="muted">Finished nights show up here.</p>'}
+    ${standingsHtml()}
     <div class="row" style="margin-top:14px"><button class="grow" onclick="go('teams')">Rosters & skill levels</button><button class="grow" onclick="go('settings')">Settings & backup</button></div>`;
 }
 
 function schedHtml(){
   const sc = DB.schedule || [];
   return sc.map((r, i) => [r, i]).sort((a, b) => a[0].date.localeCompare(b[0].date)).map(([r, i]) => { const t = DB.teams.find(t => t.full === r.opp); const played = DB.nights.find(n => n.schedIdx === i);
-    return `<div class="card ${played ? 'done' : ''}"><div class="row"><div class="grow"><strong>${r.label ? esc(r.label) : r.test ? 'Playoff (test)' : 'Wk ' + esc(r.week)} · ${esc(r.date)}</strong><br>${r.home ? 'Home' : 'Away'} vs ${teamSpan(teamColorOf(t || { full: r.opp }), esc(r.opp.slice(-2)) + ' ' + esc(t ? t.name : r.opp))}<br><span class="muted">${esc(r.venue)} · 7:00 PM</span></div>
+    return `<div class="card ${played ? 'done' : ''}"><div class="row"><div class="grow"><strong>${r.label ? esc(r.label) : r.test ? 'Playoff (test)' : 'Wk ' + esc(r.week)} · ${esc(r.date)}</strong><br>${r.home ? 'Home' : 'Away'} vs ${teamSpan(t || { full: r.opp }, esc(r.opp.slice(-2)) + ' ' + esc(t ? t.name : r.opp))}<br><span class="muted">${esc(r.venue)} · 7:00 PM</span></div>
     <button class="${played ? '' : 'pri'}" onclick="${played ? `V.nightId='${played.id}';go('night')` : `startFromSched(${i})`}">${played ? 'Open' : 'Start'}</button>${r.test || r.label ? `<button class="sm dng" onclick="rmSched(${i})">Remove</button>` : ''}</div></div>`; }).join('') || '<p class="muted">No schedule loaded.</p>';
 }
 function rmSched(i){ if (!confirm('Remove this playoff match from the schedule? Any night already started from it stays under Past/In progress.')) return; DB.schedule.splice(i, 1); DB.nights.forEach(n => { if (n.schedIdx === i) n.schedIdx = -1; else if (n.schedIdx > i) n.schedIdx--; }); save(); render(); }
@@ -595,15 +670,15 @@ function playerRows(list, prefix){
 function viewTeams(){
   return `<div class="row"><button class="ghost" onclick="go('home')">← Back</button></div>
     <div class="row"><button class="pri grow" onclick="go('import')">Paste from APA (update rosters &amp; skill levels)</button></div>
-    <div class="card"><h2>${teamSpan(DB.us.color || US_COLOR, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')')}</h2>
-      <label>Team color</label><input type="color" value="${DB.us.color || US_COLOR}" style="width:80px;padding:2px" onchange="DB.us.color=this.value;save();render()">
+    <div class="card"><h2>${teamSpan(DB.us, esc(DB.us.name) + ' (' + esc(DB.us.num) + ')')}</h2>
+      ${ballPickHtml(DB.us, 'DB.us.ball')}
       <label>Team name</label><input value="${esc(DB.us.name)}" onchange="DB.us.name=this.value;save()">
       <label>Team number (2 digits)</label><input value="${esc(DB.us.num)}" onchange="DB.us.num=this.value;save()">
       ${playerRows(DB.us.players, 'DB.us.players')}
       <button class="sm" onclick="DB.us.players.push({num:'',name:'New player',sl8:3,sl9:3});save();render()">+ Add player</button>
       <p class="muted">Skill levels are 1 to 9. Edits here apply to future match nights. Edits made during a night only change that night.</p></div>
-    ${DB.teams.map((t, ti) => `<div class="card"><h2>${teamSpan(teamColorOf(t), esc(t.num) + ' ' + esc(t.name))}${t.full ? ' · ' + esc(t.full) : ''}</h2>
-      <label>Team color</label><input type="color" value="${teamColorOf(t)}" style="width:80px;padding:2px" onchange="DB.teams[${ti}].color=this.value;save();render()">
+    ${DB.teams.map((t, ti) => `<div class="card"><h2>${teamSpan(t, esc(t.num) + ' ' + esc(t.name))}${t.full ? ' · ' + esc(t.full) : ''}</h2>
+      ${ballPickHtml(t, 'DB.teams[' + ti + '].ball')}
       <div class="row"><div class="grow"><label>Team name</label><input value="${esc(t.name)}" onchange="DB.teams[${ti}].name=this.value;save()"></div>
       <div style="width:90px"><label>Team #</label><input value="${esc(t.num)}" onchange="DB.teams[${ti}].num=this.value;save()"></div></div>
       ${playerRows(t.players, 'DB.teams[' + ti + '].players')}
@@ -674,7 +749,7 @@ function viewNight(n){
       if (m.status === 'done') { st = '<span class="pill done">Final</span>'; info += `<div><strong>${tn(n, 'home')} ${m.result.pts.home} – ${m.result.pts.away} ${tn(n, 'away')}</strong></div>`; act = `<button class="grow" onclick="go('match',{mi:${i}})">View / undo</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
       else { st = '<span class="pill live">Live</span>'; act = `<button class="pri grow" onclick="go('match',{mi:${i}})">Continue scoring</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings & more</button>`; }
     } else if (i === 4 && n.scotchFormat) info = `<div class="muted">Format: ${n.scotchFormat === '8ball' ? '8-ball' : '9-ball'} (chosen by ${tn(n, n.scotchChooser || 'home')})</div>`;
-    return `<div class="card ${m && m.status === 'done' ? 'done' : ''}"><div class="row"><strong class="grow">${i + 1}. ${kindLabel(i)}${i === 4 && n.scotchFormat ? ' (' + n.scotchFormat.replace('ball', '-ball') + ')' : ''}</strong>${st}</div>${info}<div class="row" style="margin-top:8px">${act}</div></div>`;
+    return `<div class="card ${m && m.status === 'done' ? 'done' : ''}"><div class="row"><strong class="grow">${i < 4 || n.scotchFormat ? ballIcon(i < 2 || (i === 4 && n.scotchFormat === '8ball')) + ' ' : ''}${i + 1}. ${kindLabel(i)}${i === 4 && n.scotchFormat ? ' (' + n.scotchFormat.replace('ball', '-ball') + ')' : ''}</strong>${st}</div>${info}<div class="row" style="margin-top:8px">${act}</div></div>`;
   }).join('');
   return `${cards}
   <div class="card"><div class="row"><button class="grow" onclick="go('summary')">Summary & submit</button></div>
@@ -699,8 +774,8 @@ function viewLineup(n){
   if (!op.length) return `<div class="card"><p>Add the opposing team's players first.</p><button class="pri" onclick="go('teams')">Edit rosters</button><p class="muted">Rosters on a night are copied when the night starts. Add them under Rosters, then start a new night, or add players below.</p>${oppQuickAdd()}</div>`;
   const whoBreaks = `<label>Who breaks first (lag winner)?</label><select id="l_br"><option value="home">${esc(tName(n, 'home'))}</option><option value="away">${esc(tName(n, 'away'))}</option></select>`;
   const dbl = kind === 'S';
-  const pickers = dbl ? ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(teamColorOf(t === 'us' ? n.us : n.opp), esc(t === 'us' ? n.us.name : n.opp.name))}</h3><div class="row"><div class="grow"><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div><div class="grow"><select id="l_${t}2" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div></div>`).join('')
-    : ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(teamColorOf(t === 'us' ? n.us : n.opp), esc(t === 'us' ? n.us.name : n.opp.name))}</h3><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select>`).join('');
+  const pickers = dbl ? ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(t === 'us' ? n.us : n.opp, esc(t === 'us' ? n.us.name : n.opp.name))}</h3><div class="row"><div class="grow"><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div><div class="grow"><select id="l_${t}2" onchange="capNote()">${opts(t === 'us' ? us : op)}</select></div></div>`).join('')
+    : ['us', 'opp'].map(t => `<h3 class="neutral">${teamSpan(t === 'us' ? n.us : n.opp, esc(t === 'us' ? n.us.name : n.opp.name))}</h3><select id="l_${t}1" onchange="capNote()">${opts(t === 'us' ? us : op)}</select>`).join('');
   return `<div class="card"><h2>${kindLabel(i)}${fmt ? ' · ' + (fmt === '8ball' ? '8-ball' : '9-ball') : ''}</h2>${pickers}<div id="capnote"></div>${whoBreaks}
     <button class="pri" style="width:100%;margin-top:14px" onclick="startMatch()">Start match</button>
     <button class="ghost" style="width:100%;margin-top:8px" onclick="go('night')">Cancel</button>
@@ -748,6 +823,10 @@ const tlF = (m, side) => `<span class="t-${side}">${esc(sideLblFull(m, side))}</
 const shooterHtml = (m, side, isS) => `<span class="t-${side} shooter-name">${esc(isS ? shooterNm(m, side) : sideLbl(m, side))}</span>`;
 const lastAct = {};
 
+/* 9-ball rack, like balls racked in a diamond: 1 on top, 9 in the middle, and 1-8 spiral around it so each number touches the next.
+   [x offset in ball widths, row] */
+const RACK_POS = { 1: [0, 0], 2: [-0.5, 1], 3: [-1, 2], 4: [-0.5, 3], 5: [0, 4], 6: [0.5, 3], 7: [1, 2], 8: [0.5, 1], 9: [0, 2] };
+const ballIcon = is8 => `<span class="bicon ${is8 ? 'b8' : 'b9'}"><span>${is8 ? 8 : 9}</span></span>`;
 function viewMatch(n){
   const m = curMatch(); if (!m) return viewNight(n);
   const isS = m.type === 'scotch', is8 = m.format === '8ball';
@@ -759,7 +838,7 @@ function viewMatch(n){
   const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div><div class="muted">SL ${m[side].sl} · <span class="t-${side}">${esc(shortName(tName(n, side), 14))}</span></div>
      <div class="big">${pts[side]}<span class="muted" style="font-size:.4em"> / ${goal[side]}${is8 ? ' games' : ' pts'}</span></div>
      ${isS ? '' : `<div class="muted">Timeouts left ${m.toLimit[side] - m.to[side]} · Def. shots ${tot.ds[side]}</div>`}</div>`;
-  let html = `<div class="card"><div class="row"><strong class="grow">${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
+  let html = `<div class="card"><div class="row"><strong class="grow">${ballIcon(is8)} ${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
     <div class="score2">${cell('home')}${cell('away')}</div>
     ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total innings ${tot.innings}</div>` : ''}</div>`;
   if (done) {
@@ -822,12 +901,14 @@ function controls9(n, m, isS){
   const r = m.cur; const sh = r.shooter;
   const cap = !isS ? '' : '';
   const ballCell = b => { const v = r.balls[b]; const cls = v ? v : 'n'; const own = v === 'home' || v === 'away' ? sideLbl(m, v).split(' ')[0] : v === 'dead' ? 'dead' : '';
-    return `<div class="ball ${cls} ${b === 9 ? 'nine' : ''}" onclick="ballTap(${b})">${b}<small>${esc(own)}${b === 9 ? ' · 2 pts' : ''}</small></div>`; };
+    const [x, y] = RACK_POS[b];
+    return `<div class="rball bc${b} ${cls}" style="left:calc(50% + ${x} * var(--d) - var(--d) / 2);top:calc(${y} * var(--d) * .866)" onclick="ballTap(${b})"><b>${b}</b><small>${esc(own)}</small></div>`; };
   const need = isS && r.needsPick;
   let html = `<div class="card"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
     ${need ? `<div class="muted" style="margin-bottom:6px">Pick who shoots first for ${tl(m, need)} below.</div>`
       : `<div style="margin-bottom:6px">Shooting: ${shooterHtml(m, sh, isS)} · tap a ball when it is pocketed</div>`}
-    <div class="balls">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
+    <div class="rack">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(ballCell).join('')}</div>
+    <div class="muted" style="text-align:center;font-size:.8em">The 9 (center) is worth 2 points</div>
     <div class="row" style="margin-top:10px"><button class="grow" id="deadbtn" onclick="deadMode()">${window.deadArmed ? '☑ Next ball is dead' : 'Mark a dead ball'}</button></div>
     <div class="row" style="margin-top:8px">${isS ? `<button class="grow pri" onclick="act('shotover')">Shot over (miss / foul / safety)</button>` : `<button class="grow pri" onclick="act('end9')">Turn over (miss / foul)</button><button class="grow" onclick="act('safe9')">Defensive shot (safety)</button>`}</div>
     ${isS ? '' : `<div class="row" style="margin-top:8px"><button class="grow home-btn" ${m.to.home >= m.toLimit.home ? 'disabled' : ''} onclick="act('to','home')">Timeout ${tl(m, 'home')}</button><button class="grow away-btn" ${m.to.away >= m.toLimit.away ? 'disabled' : ''} onclick="act('to','away')">Timeout ${tl(m, 'away')}</button></div>`}
@@ -1430,5 +1511,60 @@ function ourSigHtml(){
 }
 function keepOurSig(){ const c = document.getElementById('sig_our'); if (!c || !c.dataset.inked) return toast('Sign in the white box first'); DB.settings.ourSig = c.toDataURL('image/png'); save(); render(); }
 (function(){ const prev = window.afterRender; window.afterRender = function(){ if (prev) prev(); initSigPads(); }; })();
+
+/* ===== Division standings (Tom 2026-12-10): Home screen list, first to last; updated by pasting the APA League Central Standings page.
+   Page text looks like: "1st" / "Midnight Riders" / "993" / "49pts • Week 15". Before any standings are pasted, teams are listed by team number. ===== */
+function parseStandings(text){
+  const lines = String(text || '').split(/\r?\n/).map(s => s.replace(/ /g, ' ').trim()).filter(Boolean);
+  const rows = []; let session = null;
+  lines.forEach(l => { if (!session && /^(Fall|Spring|Summer|Winter)\b.*\d{4}$/i.test(l)) session = l; });
+  for (let i = 0; i < lines.length; i++) {
+    const r = lines[i].match(/^(\d{1,2})(st|nd|rd|th)$/i); if (!r) continue;
+    const name = lines[i + 1], pts = (lines[i + 2] || '').match(/^(\d{1,5})$/);
+    if (!name || !pts) continue;
+    const wk = (lines[i + 3] || '').match(/^(\d+)\s*pts?\s*[•·\-]\s*(.+)$/i);
+    rows.push({ rank: +r[1], name, points: +pts[1], note: wk ? `${wk[1]} pts · ${wk[2]}` : '' });
+    i += wk ? 3 : 2;
+  }
+  return { rows, session };
+}
+function standingsTeam(name){
+  const k = String(name || '').toLowerCase();
+  if (k === DB.us.name.toLowerCase()) return DB.us;
+  return DB.teams.find(t => t.name.toLowerCase() === k) || null;
+}
+function standingsHtml(){
+  const st = DB.standings;
+  let body;
+  if (st && st.rows && st.rows.length) {
+    body = `<table><tr><th>Rank</th><th>Team</th><th class="n">Points</th></tr>${st.rows.slice().sort((a, b) => a.rank - b.rank).map(r => { const t = standingsTeam(r.name);
+      const nm = (t && t.num ? esc(t.num) + ' ' : '') + esc(r.name);
+      return `<tr><td>${r.rank}</td><td>${t ? teamSpan(t, nm) : nm}${r.note ? `<br><span class="muted">${esc(r.note)}</span>` : ''}</td><td class="n"><strong>${r.points}</strong></td></tr>`; }).join('')}</table>
+      <p class="muted">${st.session ? esc(st.session) + ' · ' : ''}pasted ${esc(st.updated || '')}</p>`;
+  } else {
+    const all = [DB.us].concat(DB.teams).slice().sort((a, b) => String(a.full || a.num).localeCompare(String(b.full || b.num)));
+    body = `<p class="muted">No standings yet. Teams are listed by team number until you paste the standings.</p>
+      <table><tr><th>Team #</th><th>Team</th></tr>${all.map(t => `<tr><td>${esc(t.num || '')}</td><td>${teamSpan(t, esc(t.name))}</td></tr>`).join('')}</table>`;
+  }
+  return `<h2>Standings</h2><div class="card">${body}<button class="grow" style="width:100%;margin-top:10px" onclick="go('standings')">Paste standings from APA</button></div>`;
+}
+function viewStandingsImport(){
+  return `<div class="row"><button class="ghost" onclick="go('home')">← Home</button></div>
+  <div class="card"><h2>Paste standings from APA</h2>
+  <p class="muted">1. On APA League Central, open your division and tap Standings. 2. Select all (Ctrl+A, or long-press then Select all on a phone) and copy. 3. Paste below.</p>
+  <textarea id="st_txt" rows="8" style="width:100%" placeholder="Paste the page text here"></textarea>
+  <button class="pri" style="width:100%;margin-top:12px" onclick="standingsPreview()">Read it</button></div><div id="st_out"></div>`;
+}
+function standingsPreview(){
+  const r = parseStandings($('#st_txt').value); window.STP = r;
+  if (!r.rows.length) { $('#st_out').innerHTML = '<div class="card warn">No standings found. Copy the whole Standings page, including the "1st", "2nd"… lines.</div>'; return; }
+  $('#st_out').innerHTML = `<div class="card"><table><tr><th>Rank</th><th>Team</th><th class="n">Points</th></tr>${r.rows.map(x => `<tr><td>${x.rank}</td><td>${esc(x.name)}${standingsTeam(x.name) ? '' : ' <span class="muted">(not in your team list)</span>'}</td><td class="n">${x.points}</td></tr>`).join('')}</table>
+    <p>Check these against the APA page, then save.</p><button class="pri" style="width:100%" onclick="standingsSave()">Save standings</button></div>`;
+}
+function standingsSave(){
+  const r = window.STP; if (!r) return;
+  DB.standings = { rows: r.rows, session: r.session, updated: new Date().toISOString().slice(0, 10) };
+  save(); window.STP = null; go('home'); toast('Standings saved');
+}
 render();
 </script></body></html>
