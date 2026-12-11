@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d2e"><meta name="app-build" content="7ced77cd6e89"><title>Solids Right - Mixed Format Scorer</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d2e"><meta name="app-build" content="4cbfe1674d5f"><title>Solids Right - Mixed Format Scorer</title><style>
 :root{
   --felt:#1d4a36; --felt-d:#3c7d5d; --felt-l:#3f8262; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
   --chalk:#f4f1e6; --ink:#1b1b1b; --gold:#f4f1e6; --red:#c8483a; --blue:#4a8fd0; --mute:#a9c4b6;
@@ -784,7 +784,7 @@ function viewHome(){
   const card = n => { const s = nightScore(n); const us = n.weAre === 'home' ? s.home : s.away, op = n.weAre === 'home' ? s.away : s.home;
     return `<div class="card ${n.status === 'final' ? 'done' : ''}"><div class="row"><div class="grow"><strong>${esc(nightLabel(n) || 'Week ?')} · ${esc(n.date)}</strong><br>
       vs ${teamSpan(n.opp, esc(n.opp.num) + ' ' + esc(n.opp.name))}<br><span class="muted">${s.done}/5 matches · us ${us} – ${op}</span></div>
-      <button class="pri" onclick="V.nightId='${n.id}';go('night')">Open</button></div></div>`; };
+      <button class="pri" onclick="V.nightId='${n.id}';go('night')">Open</button>${n.status !== 'final' ? `<button class="dng" onclick="V.nightId='${n.id}';deleteNight()">Delete</button>` : ''}</div></div>`; };
   return `<div class="row"><button class="pri grow" onclick="go('setup')">Start new match night</button></div>
     <h2>Season schedule</h2>${schedHtml()}
     <h2>In progress</h2>${live.map(card).join('') || '<p class="muted">No match night in progress.</p>'}
@@ -894,7 +894,7 @@ function viewNight(n){
       const nmS = side => `<span class="t-${side}">${esc(m.type === 'scotch' ? m[side].players.map(p => p.name.split(' ')[0]).join('/') : pName(m[side].players[0]))}</span>`;
       info = `<div>${nmS('home')} vs ${nmS('away')}</div><div class="muted">${m.format === '8ball' ? '8-ball' : '9-ball'} · SL ${m.home.sl} v ${m.away.sl}${m.race ? ' · race ' + m.race.home + '–' + m.race.away : ' · to ' + m.target.home + '–' + m.target.away}</div>`;
       if (m.status === 'done') { st = '<span class="pill done">Final</span>'; info += `<div><strong>${tn(n, 'home')} ${m.result.pts.home} – ${m.result.pts.away} ${tn(n, 'away')}</strong></div>`; act = `<button class="grow" onclick="go('match',{mi:${i}})">View / undo</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings, ${m.format === '8ball' ? 'games' : 'points'}, and more</button>`; }
-      else { st = '<span class="pill live">Live</span>'; act = `<button class="pri grow" onclick="go('match',{mi:${i}})">Continue scoring</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings, ${m.format === '8ball' ? 'games' : 'points'}, and more</button>`; }
+      else { st = '<span class="pill live">Live</span>'; act = `<button class="pri grow" onclick="go('match',{mi:${i}})">Continue scoring</button><button class="grow" onclick="go('fix',{mi:${i}})">Fix innings, ${m.format === '8ball' ? 'games' : 'points'}, and more</button></div><div class="row" style="margin-top:6px"><button class="grow sm dng" onclick="V.mi=${i};deleteMatch()">Delete match</button>`; }
     } else if (i === 4 && n.scotchFormat) info = `<div class="muted">Format: ${n.scotchFormat === '8ball' ? '8-ball' : '9-ball'} (chosen by ${tn(n, n.scotchChooser || 'home')})</div>`;
     return `<div class="card ${m && m.status === 'done' ? 'done' : ''}"><div class="row"><strong class="grow">${i < 4 || n.scotchFormat ? ballIcon(i < 2 || (i === 4 && n.scotchFormat === '8ball')) + ' ' : ''}${i + 1}. ${kindLabel(i)}${i === 4 && n.scotchFormat ? ' (' + n.scotchFormat.replace('ball', '-ball') + ')' : ''}</strong>${st}</div>${info}<div class="row" style="margin-top:8px">${act}</div></div>`;
   }).join('');
@@ -1149,7 +1149,7 @@ function act(kind, a, b){
   afterAction();
 }
 function doUndo(){ const m = curMatch(); if (!m) return; deadCancel(); if (!undo(m)) return toast('Nothing to undo'); afterAction(); toast('Undone'); }
-function deleteMatch(){ if (!confirm('Delete this match and start it over?')) return; const n = night(); n.matches[V.mi] = null; save(); go('night'); }
+function deleteMatch(){ if (!confirm('Delete this match? Its scores are erased and it goes back to Set lineup.')) return; const n = night(); n.matches[V.mi] = null; save(); go('night'); }
 
 /* ---------- history ---------- */
 const REASON = { pocketed8: 'Pocketed 8', opp_scratch8: 'Opp scratched on 8', early8: 'Opp 8 early', wrong8: 'Opp 8 wrong pocket', break8: '8 on break', break_scratch8: 'Opp scratched on 8 break', forfeit: 'Forfeit/other' };
