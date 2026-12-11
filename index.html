@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d2e"><meta name="app-build" content="4cbfe1674d5f"><title>Solids Right - Mixed Format Scorer</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d2e"><meta name="app-build" content="3795bba8f0df"><title>Solids Right - Mixed Format Scorer</title><style>
 :root{
   --felt:#1d4a36; --felt-d:#3c7d5d; --felt-l:#3f8262; --wood:#5a3a22; --wood-d:#3d2616; --wood-l:#8a5f3a;
   --chalk:#f4f1e6; --ink:#1b1b1b; --gold:#f4f1e6; --red:#c8483a; --blue:#4a8fd0; --mute:#a9c4b6;
@@ -271,6 +271,7 @@ table.rackscore .t-home,table.rackscore .t-away,table.rbr .t-home,table.rbr .t-a
 #updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 4px);z-index:70;background:#f4f1e6;color:#1b1b1b;border-radius:99px;padding:4px 6px 4px 14px;box-shadow:0 2px 10px #0008;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.9em;white-space:nowrap}
 #updbar button{min-height:30px;padding:2px 12px;background:var(--felt);color:#fff;border:0;border-radius:99px;font-weight:700}
 #updbar button.x{background:transparent;color:#555;padding:2px 6px}
+.bfirst{font-size:.68em;letter-spacing:.04em;text-transform:uppercase;color:var(--chalk);opacity:.75;margin-top:1px}
 </style></head><body><div id="app"></div>
 <!-- pdf-lib 1.17.1 (MIT License, Copyright (c) 2019 Andrew Dillon), run only when a scoresheet PDF is made -->
 <script type="text/plain" id="pdflib-src">
@@ -982,12 +983,12 @@ function viewMatch(n){
   const pts = is8 ? gamesWon8(m) : points9(m);
   const goal = is8 ? m.race : m.target;
   const tot = is8 ? (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals8(m)) : (isS ? { innings: 0, ds: { home: 0, away: 0 } } : totals9(m));
-  const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div><div class="muted tline">SL ${m[side].sl} · <span class="t-${side}">${esc(tName(n, side))}</span></div>
+  const cell = side => `<div class="${sh === side ? 'shoot-' + side : ''}"><div class="nm">${tl(m, side)}</div>${m.breaker === side ? '<div class="bfirst">Broke first</div>' : ''}<div class="muted tline">SL ${m[side].sl} · <span class="t-${side}">${esc(tName(n, side))}</span></div>
      <div class="big">${pts[side]}<span class="muted" style="font-size:.4em"> / ${goal[side]}${is8 ? ' games' : ' pts'}</span></div>
      ${isS ? '' : `${done ? '' : `<div class="muted">Timeouts left: ${toLeft(m, side)}/${m.toLimit[side]}</div>`}<div class="muted">Defensive shots: ${tot.ds[side]}</div>`}</div>`;
   let html = `<div class="card"><div class="row"><strong class="grow">${ballIcon(is8)} ${kindLabel(V.mi)}${isS ? ' (' + (is8 ? '8-ball' : '9-ball') + ')' : ''}</strong><span class="pill ${done ? 'done' : 'live'}">${done ? 'Final' : 'Live'}</span></div>
     <div class="score2">${cell('home')}${cell('away')}</div>
-    ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total innings ${tot.innings}</div>` : ''}</div>`;
+    ${!isS ? `<div class="muted" style="text-align:center;margin-top:6px">Total match innings: ${tot.innings}</div>` : ''}</div>`;
   if (done) {
     html += `<div class="card done"><h2>Final</h2><p><strong>${tlF(m, m.result.winner)}</strong> wins.</p>
       <p>${tn(n, 'home')}: <strong>${m.result.pts.home}</strong> pts · ${tn(n, 'away')}: <strong>${m.result.pts.away}</strong> pts</p>
@@ -1004,7 +1005,7 @@ function controls8(n, m, isS){ /* Tom 2026-12-10: same layout as the 9-ball scre
   const sh = c.shooter;
   const won = gamesWon8(m), tot = isS ? { ds: { home: 0, away: 0 } } : totals8(m);
   const n8 = m.games.length;
-  let html = `<div class="card rackcard" id="rackcard"><h3 class="neutral">Game ${n8 + 1} · ${tl(m, c.breaker)} broke${isS ? '' : ' · inning ' + (c.innings + 1)}</h3>
+  let html = `<div class="card rackcard" id="rackcard"><h3 class="neutral">Game ${n8 + 1}${isS ? '' : ' · Innings: ' + c.innings}</h3>
     <div style="margin-bottom:4px">Shooting: ${shooterHtml(m, sh, isS)}</div>
     <table class="rackscore"><tr><td></td><td class="n">${tl(m, 'home')}</td><td class="n">${tl(m, 'away')}</td></tr>
       <tr><td class="muted">Games won</td><td class="n"><b>${won.home}</b><span class="muted" style="font-size:.85em"> / ${m.race.home}</span></td><td class="n"><b>${won.away}</b><span class="muted" style="font-size:.85em"> / ${m.race.away}</span></td></tr>
@@ -1058,7 +1059,7 @@ function controls9(n, m, isS){
     if (!v && window.deadArmed && (window.deadPick || []).includes(b)) { cls = 'dead pend'; own = 'dead'; }
     return `<div class="rball bc${b} ${cls}" style="left:calc(50% + ${x} * var(--d) - var(--d) / 2);top:calc(${y} * var(--d) * .866)" onclick="ballTap(${b})"><b>${b}</b><small>${esc(own)}</small></div>`; };
   const need = isS && r.needsPick;
-  let html = `<div class="card rackcard" id="rackcard"><h3 class="neutral">Rack ${m.racks.length + 1} · ${tl(m, r.breaker)} broke${isS ? '' : ' · inning ' + (r.innings + 1)}</h3>
+  let html = `<div class="card rackcard" id="rackcard"><h3 class="neutral">Rack ${m.racks.length + 1}${isS ? '' : ' · Innings: ' + r.innings}</h3>
     ${need ? `<div class="muted" style="margin-bottom:4px">Pick who shoots first for ${tl(m, need)} below.</div>`
       : `<div style="margin-bottom:4px">Shooting: ${shooterHtml(m, sh, isS)}</div>`}
     ${(() => { const p = rackPoints(r), tot = points9(m), left = 10 - p.home - p.away - p.dead;
